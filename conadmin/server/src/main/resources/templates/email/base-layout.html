@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="layout(content)" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Milestone Notification</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #F9F9F9; font-family: Arial, Helvetica, sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color: #F9F9F9;">
+    <tr>
+      <td align="center" style="padding: 24px 16px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="max-width: 1000px; width: 100%; background-color: #FEFEFE; border-radius: 8px; overflow: hidden; border: 1px solid #DDDDDD;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color: #F4F0EF; padding: 20px 24px; border-bottom: 1px solid #DDDDDD;">
+              <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+                <td style="padding-right: 12px; vertical-align: middle;">
+                  <img src="data:image/png;base64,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"
+                       alt="Hardhat icon" width="32" height="32" style="display: block;" />
+                </td>
+                <td style="vertical-align: middle;">
+                  <h1 style="margin: 0; color: #49494B; font-size: 24px; font-weight: 600;"
+                      th:text="${applicationName}"></h1>
+                </td>
+              </tr></table>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding: 24px;" th:insert="${content}"></td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #F4F0EF; padding: 16px 24px; border-top: 1px solid #DDDDDD;">
+              <p style="margin: 0; font-size: 13px; color: #666666; text-align: center;">
+                This is an automated message from
+                <a th:href="${conadminUrl}" th:text="${applicationName}"
+                   style="color: #2E65A8; text-decoration: none;">ConAdmin</a>.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

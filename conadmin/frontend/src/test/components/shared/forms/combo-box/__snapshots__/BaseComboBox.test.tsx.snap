@@ -1,0 +1,203 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`BaseComboBox > renders default state 1`] = `
+<div
+  class="relative w-full"
+>
+  <div
+    class="relative"
+  >
+    <fieldset
+      class="group form-border relative overflow-hidden rounded-md transition-colors bg-surface form-focus-border"
+    >
+      <legend
+        class="ml-2 px-1 text-sm font-medium drop-shadow-sm transition-all group-focus-within:font-bold text-ink form-focus-text group-focus-within:drop-shadow-md"
+      >
+        <label
+          for="test-id"
+        >
+          Test Label
+        </label>
+      </legend>
+      <input
+        data-testid="child-input"
+      />
+    </fieldset>
+  </div>
+</div>
+`;
+
+exports[`BaseComboBox > renders loading state 1`] = `
+<div
+  class="relative w-full"
+>
+  <div
+    class="relative"
+  >
+    <fieldset
+      class="group form-border relative overflow-hidden rounded-md transition-colors bg-surface form-focus-border"
+    >
+      <legend
+        class="ml-2 px-1 text-sm font-medium drop-shadow-sm transition-all group-focus-within:font-bold text-ink form-focus-text group-focus-within:drop-shadow-md"
+      >
+        <label
+          for="test-id"
+        >
+          Test Label
+        </label>
+      </legend>
+      <input
+        data-testid="child-input"
+      />
+    </fieldset>
+  </div>
+</div>
+`;
+
+exports[`BaseComboBox > renders page background variant 1`] = `
+<div
+  class="relative w-full"
+>
+  <div
+    class="relative"
+  >
+    <fieldset
+      class="group form-border relative overflow-hidden rounded-md transition-colors bg-page form-focus-border"
+    >
+      <legend
+        class="ml-2 px-1 text-sm font-medium drop-shadow-sm transition-all group-focus-within:font-bold text-ink form-focus-text group-focus-within:drop-shadow-md"
+      >
+        <label
+          for="test-id"
+        >
+          Test Label
+        </label>
+      </legend>
+      <input
+        data-testid="child-input"
+      />
+    </fieldset>
+  </div>
+</div>
+`;
+
+exports[`BaseComboBox > renders with error state 1`] = `
+<div
+  class="relative w-full"
+>
+  <div
+    class="relative"
+  >
+    <fieldset
+      class="group form-border relative overflow-hidden rounded-md transition-colors bg-surface form-error-border form-error-focus-border form-error-focus-ring"
+    >
+      <legend
+        class="ml-2 px-1 text-sm font-medium drop-shadow-sm transition-all group-focus-within:font-bold form-error-text form-error-focus-text group-focus-within:drop-shadow-md"
+      >
+        <label
+          data-invalid="true"
+          for="test-id"
+        >
+          Test Label
+        </label>
+      </legend>
+      <input
+        data-testid="child-input"
+      />
+    </fieldset>
+  </div>
+  <p
+    class="form-error-message ms-2 mt-1 text-sm"
+    role="alert"
+  >
+    Required field
+  </p>
+</div>
+`;
+
+exports[`BaseComboBox > renders with footer 1`] = `
+<div
+  class="relative w-full"
+>
+  <div
+    class="relative"
+  >
+    <fieldset
+      class="group form-border relative overflow-hidden rounded-md transition-colors bg-surface form-focus-border"
+    >
+      <legend
+        class="ml-2 px-1 text-sm font-medium drop-shadow-sm transition-all group-focus-within:font-bold text-ink form-focus-text group-focus-within:drop-shadow-md"
+      >
+        <label
+          for="test-id"
+        >
+          Test Label
+        </label>
+      </legend>
+      <input
+        data-testid="child-input"
+      />
+    </fieldset>
+  </div>
+</div>
+`;
+
+exports[`BaseComboBox > renders with options content 1`] = `
+<div
+  class="relative w-full"
+>
+  <div
+    class="relative"
+  >
+    <fieldset
+      class="group form-border relative overflow-hidden rounded-md transition-colors bg-surface form-focus-border"
+    >
+      <legend
+        class="ml-2 px-1 text-sm font-medium drop-shadow-sm transition-all group-focus-within:font-bold text-ink form-focus-text group-focus-within:drop-shadow-md"
+      >
+        <label
+          for="test-id"
+        >
+          Test Label
+        </label>
+      </legend>
+      <input
+        data-testid="child-input"
+      />
+    </fieldset>
+  </div>
+</div>
+`;
+
+exports[`BaseComboBox > renders with required indicator 1`] = `
+<div
+  class="relative w-full"
+>
+  <div
+    class="relative"
+  >
+    <fieldset
+      class="group form-border relative overflow-hidden rounded-md transition-colors bg-surface form-focus-border"
+    >
+      <legend
+        class="ml-2 px-1 text-sm font-medium drop-shadow-sm transition-all group-focus-within:font-bold text-ink form-focus-text group-focus-within:drop-shadow-md"
+      >
+        <label
+          for="test-id"
+        >
+          Test Label
+        </label>
+        <span
+          aria-hidden="true"
+          class="ms-1"
+        >
+          *
+        </span>
+      </legend>
+      <input
+        data-testid="child-input"
+      />
+    </fieldset>
+  </div>
+</div>
+`;

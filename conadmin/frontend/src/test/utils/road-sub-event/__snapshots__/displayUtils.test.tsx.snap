@@ -1,0 +1,280 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`toProjectOptions > converts multiple projects 1`] = `
+[
+  {
+    "label": "Project One",
+    "subLabels": [
+      {
+        "key": "Number",
+        "value": "PRJ-001",
+      },
+      {
+        "key": "Description",
+        "value": "First project",
+      },
+    ],
+    "value": 1,
+  },
+  {
+    "label": "Project Two",
+    "subLabels": [
+      {
+        "key": "Description",
+        "value": "Second project",
+      },
+    ],
+    "value": 2,
+  },
+  {
+    "label": "Project Three",
+    "subLabels": [
+      {
+        "key": "Number",
+        "value": "PRJ-003",
+      },
+    ],
+    "value": 3,
+  },
+]
+`;
+
+exports[`toProjectOptions > converts single project with all fields 1`] = `
+[
+  {
+    "label": "Highway Expansion",
+    "subLabels": [
+      {
+        "key": "Number",
+        "value": "PRJ-001",
+      },
+      {
+        "key": "Description",
+        "value": "Major highway expansion project",
+      },
+    ],
+    "value": 1,
+  },
+]
+`;
+
+exports[`toProjectOptions > handles project with empty subLabels when no number or description 1`] = `
+[
+  {
+    "label": "Minimal Project",
+    "subLabels": [],
+    "value": 7,
+  },
+]
+`;
+
+exports[`toProjectOptions > returns empty array when projects is empty 1`] = `[]`;
+
+exports[`toProjectOptions > truncates description longer than 60 characters 1`] = `
+[
+  {
+    "label": "Large Project",
+    "subLabels": [
+      {
+        "key": "Number",
+        "value": "PRJ-004",
+      },
+      {
+        "key": "Description",
+        "value": "This is a very long description that exceeds sixty character...",
+      },
+    ],
+    "value": 4,
+  },
+]
+`;
+
+exports[`toProjectOptions > uses 'Unnamed Project' when name is missing 1`] = `
+[
+  {
+    "label": "Unnamed Project",
+    "subLabels": [
+      {
+        "key": "Number",
+        "value": "PRJ-006",
+      },
+      {
+        "key": "Description",
+        "value": "Project without a name",
+      },
+    ],
+    "value": 6,
+  },
+]
+`;
+
+exports[`toRouteOptions > converts single candidate with milepost info 1`] = `
+[
+  {
+    "label": "070A",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "Interstate 70",
+      },
+      {
+        "key": "Mileposts",
+        "value": "100.50 - 150.75",
+      },
+      {
+        "key": "City/County",
+        "value": "DENVER",
+      },
+    ],
+    "value": "070A",
+  },
+]
+`;
+
+exports[`toRouteOptions > converts single candidate without cityCounty 1`] = `
+[
+  {
+    "label": "050B",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "US Highway 50",
+      },
+      {
+        "key": "Mileposts",
+        "value": "0.00 - 25.50",
+      },
+    ],
+    "value": "050B",
+  },
+]
+`;
+
+exports[`toRouteOptions > deduplicates routes by routeId 1`] = `
+[
+  {
+    "label": "025A",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "Interstate 25 North",
+      },
+      {
+        "key": "Mileposts",
+        "value": "0.00 - 50.00",
+      },
+    ],
+    "value": "025A",
+  },
+]
+`;
+
+exports[`toRouteOptions > handles multiple unique routes 1`] = `
+[
+  {
+    "label": "070A",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "Interstate 70",
+      },
+      {
+        "key": "Mileposts",
+        "value": "100.00 - 200.00",
+      },
+      {
+        "key": "City/County",
+        "value": "ARAPAHOE",
+      },
+    ],
+    "value": "070A",
+  },
+  {
+    "label": "050B",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "US Highway 50",
+      },
+      {
+        "key": "Mileposts",
+        "value": "0.00 - 50.00",
+      },
+      {
+        "key": "City/County",
+        "value": "PUEBLO",
+      },
+    ],
+    "value": "050B",
+  },
+  {
+    "label": "115C",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "Colorado 115",
+      },
+      {
+        "key": "Mileposts",
+        "value": "5.00 - 25.00",
+      },
+    ],
+    "value": "115C",
+  },
+]
+`;
+
+exports[`toRouteOptions > returns empty array when candidates is empty 1`] = `[]`;
+
+exports[`toRouteOptions > skips candidates without routeId 1`] = `
+[
+  {
+    "label": "024E",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "US Highway 24",
+      },
+      {
+        "key": "Mileposts",
+        "value": "10.00 - 30.00",
+      },
+    ],
+    "value": "024E",
+  },
+]
+`;
+
+exports[`toRouteOptions > skips cityCounty when value is VARIOUS 1`] = `
+[
+  {
+    "label": "024D",
+    "subLabels": [
+      {
+        "key": "Road Name",
+        "value": "Colorado 24",
+      },
+      {
+        "key": "Mileposts",
+        "value": "0.00 - 100.00",
+      },
+    ],
+    "value": "024D",
+  },
+]
+`;
+
+exports[`toRouteOptions > uses routeId as label when fullName is missing 1`] = `
+[
+  {
+    "label": "115C",
+    "subLabels": [
+      {
+        "key": "Mileposts",
+        "value": "5.00 - 20.00",
+      },
+    ],
+    "value": "115C",
+  },
+]
+`;

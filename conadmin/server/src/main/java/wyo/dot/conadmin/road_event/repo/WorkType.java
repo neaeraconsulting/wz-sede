@@ -1,0 +1,15 @@
+package wyo.dot.conadmin.road_event.repo;
+
+public enum WorkType {
+  UNKNOWN,
+  MAINTENANCE,
+  MINOR_ROAD_DEFECT_REPAIR,
+  ROADSIDE_WORK,
+  OVERHEAD_WORK,
+  BELOW_ROAD_WORK,
+  BARRIER_WORK,
+  SURFACE_WORK,
+  PAINTING,
+  ROADWAY_RELOCATION,
+  ROADWAY_CREATION
+}

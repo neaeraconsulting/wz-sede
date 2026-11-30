@@ -1,0 +1,14 @@
+{
+    "name": "client-api",
+    "version": "0.0.1",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "scripts": {
+        "preoas-code-gen": "rm -rf ./src ./dist && rm -f tsconfig.tsbuildinfo",
+        "oas-code-gen": "openapi-generator-cli generate -i ../APISpec.json -g typescript-fetch -t ./templates -o ./src -c ./typescript-fetch.config.json  1> /dev/null && tsc -b"
+    },
+    "devDependencies": {
+        "@openapitools/openapi-generator-cli": "^2.21.0",
+        "typescript": "^5.8.3"
+    }
+}

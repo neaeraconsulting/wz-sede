@@ -8,36 +8,38 @@ This repository contains the projects and tools that make up Wyoming's Work Zone
 
 Each project's README has its own run instructions. Between them, you will need:
 
-| Dependency                | Version                                             | Needed by                                                                                            |
-| ------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Git                       | any recent                                          | all                                                                                                  |
-| Docker and Docker Compose | recent                                              | wz-datahub, wz-message-generator (Kafka, MongoDB, PostgreSQL, Keycloak, and the services themselves) |
-| JDK                       | 21                                                  | wz-datahub, conadmin (backend), wz-message-generator, wz-datahub-schemas                             |
-| Apache Maven              | 3.9+ (`mvnw` wrapper included in message_generator) | Java projects, wz-datahub-schemas                                                                    |
-| Flutter SDK               | 3.24.5+ (managed via [fvm](https://fvm.app/))       | wz-activity-monitor                                                                                  |
-| Dart SDK                  | bundled with Flutter                                | wz-activity-monitor (`build_runner`)                                                                 |
-| Node.js                   | 24+                                                 | conadmin (webapp)                                                                                    |
-| Make                      | any recent                                          | conadmin (backend)                                                                                   |
-| `protoc`                  | 3.25.x recommended                                  | wz-activity-monitor (Dart protobuf generation); Maven downloads its own for Java                     |
+| Dependency                | Version                                             | Needed by                                                                                                                       |
+| ------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Git                       | any recent                                          | all                                                                                                                             |
+| Docker and Docker Compose | recent                                              | wz-datahub, wz-message-generator, conadmin (Kafka, MongoDB, PostgreSQL/PostGIS, Keycloak, Mailpit, and the services themselves) |
+| JDK                       | 21                                                  | wz-datahub, conadmin (server), wz-message-generator, wz-datahub-schemas                                                         |
+| Apache Maven              | 3.9+ (`mvnw` wrapper included in message_generator) | Java Maven projects, wz-datahub-schemas (including installing it for conadmin)                                                  |
+| Gradle                    | wrapper included (`gradlew`); no separate install   | conadmin (server build and frontend bundling)                                                                                   |
+| Flutter SDK               | 3.24.5+ (managed via [fvm](https://fvm.app/))       | wz-activity-monitor                                                                                                             |
+| Dart SDK                  | bundled with Flutter                                | wz-activity-monitor (`build_runner`)                                                                                            |
+| Node.js                   | 24+                                                 | conadmin (frontend and client-api)                                                                                              |
+| `protoc`                  | 3.25.x recommended                                  | wz-activity-monitor (Dart protobuf generation); Maven downloads its own for Java                                                |
 
 Runtime infrastructure, normally started through the docker compose files:
 
 - **Kafka** for road event and device messaging
 - **MongoDB** for DataHub and message generator state
-- **PostgreSQL** for reports, recordings, and projects
-- **Keycloak** for authentication
-- **External access (not included):** an SDX API account for publishing WZDx/CWZ messages, plus ConAdmin and TMC data sources, which are WYDOT systems you must provide or mock
+- **PostgreSQL** for reports, recordings, and projects; ConAdmin uses its own PostgreSQL database with the PostGIS extension
+- **Keycloak** for authentication (ConAdmin works with any OIDC provider; its local compose file includes a demo Keycloak realm)
+- **Mailpit** for capturing ConAdmin notification emails during local development
+- **External access (not included):** an SDX API account for publishing WZDx/CWZ messages, and TMC data sources, which are WYDOT systems you must provide or mock. ConAdmin can optionally use ArcGIS-compatible GIS route services, which are also not included
 
-Configuration: copy each project's `sample.env` to `.env` and fill in values. The `wz-datahub-schemas` project is a sibling folder; the Dockerfiles build it automatically, and for local Maven builds run `mvn install` in it first.
+Configuration: copy each project's `sample.env` to `.env` and fill in values (ConAdmin includes `generate_env.sh` to prompt for them). The `wz-datahub-schemas` project is a sibling folder; the Dockerfiles build it automatically, and for local Maven builds run `mvn install` in it first.
 
 ## Projects
 
-| Project                                        | Description                                                                                                                                                                        | Stack                                                  |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [wz-activity-monitor](./wz-activity-monitor)   | Mobile/web app for field personnel to report work zone activities and record work zones                                                                                            | Flutter / Dart                                         |
-| [wz-datahub](./wz-datahub)                     | Aggregates data from TMC data centers, field devices, construction vehicles, and the activity monitor; produces CWZ and WZDx messages and the data needed for TIM and RSM messages | Java Spring Boot, Keycloak, PostgreSQL, MongoDB, Kafka |
-| [wz-datahub-schemas](./wz-datahub-schemas)     | Protobuf definitions shared between the DataHub, ConAdmin, and clients                                                                                                             | Protobuf, Maven                                        |
-| [wz-message-generator](./wz-message-generator) | Translates road events into WZDx and CWZ messages and deposits them to the SDX                                                                                                     | Java Spring Boot, Kafka, MongoDB                       |
+| Project                                        | Description                                                                                                                                                                        | Stack                                                                 |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| [conadmin](./conadmin)                         | Construction administration web app for managing projects, road events, and field devices, reviewing DataHub update requests, and publishing project feeds                         | Java Spring Boot, React / TypeScript, PostgreSQL/PostGIS, Kafka, OIDC |
+| [wz-activity-monitor](./wz-activity-monitor)   | Mobile/web app for field personnel to report work zone activities and record work zones                                                                                            | Flutter / Dart                                                        |
+| [wz-datahub](./wz-datahub)                     | Aggregates data from TMC data centers, field devices, construction vehicles, and the activity monitor; produces CWZ and WZDx messages and the data needed for TIM and RSM messages | Java Spring Boot, Keycloak, PostgreSQL, MongoDB, Kafka                |
+| [wz-datahub-schemas](./wz-datahub-schemas)     | Protobuf definitions shared between the DataHub, ConAdmin, and clients                                                                                                             | Protobuf, Maven                                                       |
+| [wz-message-generator](./wz-message-generator) | Translates road events into WZDx and CWZ messages and deposits them to the SDX                                                                                                     | Java Spring Boot, Kafka, MongoDB                                      |
 
 ## Architecture
 
@@ -52,7 +54,11 @@ flowchart LR
     App -->|"reports and recordings"| API["DataHub API (FastAPI)"]
     API --> PG[(PostgreSQL)]
     API --> DataHub["DataHub (Spring Boot)"]
-    ConAdmin["ConAdmin"] <-->|"Protobuf over Kafka"| DataHub
+    Staff["TMC staff"] --> ConAdmin["ConAdmin"]
+    ConAdmin <-->|"Protobuf over Kafka"| DataHub
+    ConAdmin --> CAPG[(ConAdmin PostgreSQL/PostGIS)]
+    ConAdmin -->|"sign-in"| OIDC["OIDC provider (Keycloak)"]
+    ConAdmin -.->|"optional route lookups"| GIS["GIS route services"]
     DataHub <--> Mongo[(MongoDB)]
     DataHub -->|"road events and data source metadata"| MsgGen["Message Generator"]
     MsgGen -->|"WZDx and CWZ"| SDX["SDX API"]
@@ -94,6 +100,36 @@ flowchart LR
     DH --> Kafka[(Kafka)]
 ```
 
+### ConAdmin and DataHub Kafka topics
+
+ConAdmin and the DataHub exchange Protobuf messages over Kafka. Topic names and schemas are listed in [wz-datahub-schemas/kafka_topics.md](./wz-datahub-schemas/kafka_topics.md).
+
+```mermaid
+flowchart LR
+    ConAdmin["ConAdmin"]
+    DataHub["DataHub"]
+
+    ConAdmin -->|"topic.conadmin.project"| DataHub
+    ConAdmin -->|"topic.conadmin.field_device"| DataHub
+    ConAdmin -->|"topic.conadmin.road_event_update"| DataHub
+    ConAdmin -->|"topic.conadmin.road_event_approval"| DataHub
+    DataHub -->|"topic.datahub.work_zone<br/>(requested road event updates)"| ConAdmin
+    DataHub -->|"topic.datahub.field_device<br/>(device updates)"| ConAdmin
+```
+
+### ConAdmin services (local docker compose)
+
+```mermaid
+flowchart LR
+    Browser["Browser (React app)"] --> App["ConAdmin server<br/>(Spring Boot, :8080)"]
+    App --> PG[(postgres<br/>PostgreSQL/PostGIS)]
+    App -->|"OIDC sign-in"| KC["keycloak<br/>(demo realm, :8081)"]
+    App <--> Kafka[(kafka)]
+    App -->|"notification email"| Mail["mailpit"]
+    KUI["kafka-ui<br/>(debug profile, :8001)"] -.-> Kafka
+    Browser -.->|"optional"| GIS["GIS route services<br/>(not included)"]
+```
+
 ### Schema relationships
 
 The Protobuf models in `wz-datahub-schemas` are consumed by the Java projects (generated by Maven) and by the Flutter app (generated with `protoc`).
@@ -108,6 +144,37 @@ flowchart TD
     ConAdminMsg["conadmin.proto<br/>(ConAdmin to DataHub)"] --> RoadEvent
     DataHubMsg["datahub.proto<br/>(DataHub to ConAdmin)"] --> RoadEvent
 ```
+
+---
+
+## conadmin
+
+Web application for WYDOT construction and TMC staff to manage standard and smart work zone construction projects. ConAdmin is the system of record for projects and their road events; it publishes changes to the DataHub and reviews update requests coming back from the field.
+
+- **Projects**: project details, contacts, contractors, milestones, and districts
+- **Road events and road sub events**: work zone locations by route and milepost, lane status, speed reductions, worker presence, delays, and recurring schedules
+- **Pending road events**: review, approve, or reject road event updates requested through the DataHub
+- **Field devices**: assign connected devices (arrow boards, message signs, and others) to projects and road events, and view their status
+- **Feeds**: construction project and live map feeds of current road events
+- **Notifications**: email reminders for upcoming project milestones
+
+Sub-projects:
+
+- `server`: Spring Boot API, Kafka producers and consumers, Flyway schema, and email templates
+- `frontend`: React / TypeScript web app, bundled into the server build
+- `client-api`: TypeScript API client generated from the server's OpenAPI spec (`APISpec.json`)
+
+Services in its docker compose file (`conadmin/server/docker-compose.yml`), started automatically by the local Spring profile:
+
+- postgres: PostgreSQL/PostGIS, initialized with the schema snapshot and demo data from `seed-data.sql`
+- kafka: Kafka broker for exchanging messages with the DataHub
+- keycloak: demo OIDC realm with local `editor` and `viewer` accounts
+- mailpit: captures outgoing email for local testing
+- kafka-ui: optional Kafka admin UI (`debug` profile)
+
+TIM publishing, task notifications, and GIS service adapters are extension points; the public code includes no-op defaults, and deployers supply their own implementations.
+
+Run instructions: see [conadmin/README.md](./conadmin/README.md). Configuration: see [conadmin/CONFIG.md](./conadmin/CONFIG.md).
 
 ---
 

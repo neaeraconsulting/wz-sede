@@ -1,0 +1,118 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`LegendConfig > DEVICE_STATUS_LEGEND matches snapshot 1`] = `
+{
+  "items": [
+    {
+      "borderColor": "rgba(255, 255, 255, 1)",
+      "color": "rgba(255, 255, 255, 1)",
+      "label": "Unknown",
+    },
+    {
+      "borderColor": "rgba(186, 249, 208, 1)",
+      "color": "rgba(205, 255, 229, 1)",
+      "label": "Ok",
+    },
+    {
+      "borderColor": "rgba(254, 240, 138, 1)",
+      "color": "rgba(255, 255, 152, 1)",
+      "label": "Warning",
+    },
+    {
+      "borderColor": "rgba(254, 202, 202, 1)",
+      "color": "rgba(255, 222, 222, 1)",
+      "label": "Error",
+    },
+    {
+      "borderColor": "rgba(255, 255, 255, 1)",
+      "color": "rgba(255, 255, 255, 1)",
+      "label": "Offline",
+    },
+    {
+      "borderColor": "rgba(255, 255, 255, 1)",
+      "color": "rgba(255, 255, 255, 1)",
+      "label": "Inactive",
+    },
+  ],
+  "title": "Device Status",
+}
+`;
+
+exports[`LegendConfig > DEVICE_TYPE_LEGEND matches snapshot 1`] = `
+{
+  "grid": true,
+  "items": [
+    {
+      "Icon": [Function],
+      "label": "Unknown",
+    },
+    {
+      "Icon": [Function],
+      "label": "Arrow Board",
+    },
+    {
+      "Icon": [Function],
+      "label": "Camera",
+    },
+    {
+      "Icon": [Function],
+      "label": "Dynamic Message Sign",
+    },
+    {
+      "Icon": [Function],
+      "label": "Flashing Beacon",
+    },
+    {
+      "Icon": [Function],
+      "label": "Hybrid Sign",
+    },
+    {
+      "Icon": [Function],
+      "label": "Location Marker",
+    },
+    {
+      "Icon": [Function],
+      "label": "Traffic Sensor",
+    },
+    {
+      "Icon": [Function],
+      "label": "Traffic Signal",
+    },
+    {
+      "Icon": [Function],
+      "label": "Mobile Vehicle",
+    },
+    {
+      "Icon": [Function],
+      "label": "Field Worker",
+    },
+  ],
+  "title": "Device Types",
+}
+`;
+
+exports[`LegendConfig > ROAD_EVENT_LEGEND matches snapshot 1`] = `
+{
+  "items": [
+    {
+      "Icon": [Function],
+      "color": "rgba(13, 152, 186, 1)",
+      "label": "Vehicle Impact",
+      "swatch": "line",
+    },
+    {
+      "Icon": [Function],
+      "color": "rgba(13, 152, 186, 1)",
+      "label": "Speed Reduction",
+      "swatch": "line",
+    },
+    {
+      "Icon": [Function],
+      "color": "rgba(13, 152, 186, 1)",
+      "label": "Worker Presence",
+      "swatch": "line",
+    },
+  ],
+  "title": "Road Events",
+}
+`;

@@ -1,0 +1,51 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`DetailField > renders block, inline, and empty values consistently 1`] = `
+<div>
+  <div
+    class=""
+  >
+    <p
+      class="text-xs italic"
+    >
+      Description
+      :
+    </p>
+    <p
+      class="font-semibold"
+    >
+      Bridge repair
+    </p>
+  </div>
+  <div
+    class="flex flex-wrap items-baseline gap-1 "
+  >
+    <span
+      class="text-xs italic"
+    >
+      Status
+      :
+    </span>
+    <span
+      class="text-sm font-semibold"
+    >
+      Active
+    </span>
+  </div>
+  <div
+    class=""
+  >
+    <p
+      class="text-xs italic"
+    >
+      District
+      :
+    </p>
+    <p
+      class="font-semibold"
+    >
+      —
+    </p>
+  </div>
+</div>
+`;
