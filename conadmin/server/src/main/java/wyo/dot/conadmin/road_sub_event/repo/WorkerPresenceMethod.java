@@ -1,0 +1,13 @@
+package wyo.dot.conadmin.road_sub_event.repo;
+
+public enum WorkerPresenceMethod {
+  UNKNOWN,
+  CAMERA_MONITORING,
+  CONES_PRESENT,
+  MAINTENANCE_VEHICLE_PRESENT,
+  WEARABLES_PRESENT,
+  MOBILE_DEVICE_PRESENT,
+  CHECK_IN_APP,
+  CHECK_IN_VERBAL,
+  SCHEDULED
+}

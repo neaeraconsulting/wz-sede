@@ -1,0 +1,192 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot'
+    id 'io.spring.dependency-management'
+    id 'org.flywaydb.flyway'
+    id 'com.diffplug.spotless'
+    id 'com.gorylenko.gradle-git-properties' version '2.5.0'
+    id 'org.springdoc.openapi-gradle-plugin' version '1.9.0'
+    id 'jacoco'
+}
+
+group = 'wyo.dot.conadmin'
+version = '1.1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+// https://github.com/entur/mapstruct-spi-protobuf/blob/main/README.md
+compileJava {
+
+    options.compilerArgs += [
+            '-Amapstruct.defaultComponentModel=spring',
+            '-AmapstructSpi.enumPostfixOverrides=wyo.dot.protobuf=UNKNOWN'
+    ]
+}
+
+springBoot {
+    buildInfo() // ensures build info like the version and timestamp are available within the resulting artifact
+}
+
+ext {
+    mapstructVersion = "1.6.3"
+}
+
+dependencies {
+    // Note: any spring boot dependency included here intentionally omits the version number
+    // the versioning is managed by the io.spring.dependency-management plugin
+    implementation 'org.flywaydb:flyway-core:10.20.1'
+    implementation 'org.flywaydb:flyway-database-postgresql:10.20.1'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.hibernate.orm:hibernate-envers'
+    implementation 'org.springframework.data:spring-data-envers'
+    implementation 'io.swagger.core.v3:swagger-core-jakarta:2.2.21'
+    implementation 'org.openapitools:jackson-databind-nullable:0.2.6'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation "org.mapstruct:mapstruct:${mapstructVersion}"
+    implementation 'no.entur.mapstruct.spi:protobuf-spi-impl:1.44'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.8'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.8.8'
+    implementation 'org.hibernate:hibernate-spatial:7.0.6.Final'
+    implementation 'org.locationtech.jts:jts-core:1.20.0'
+    implementation 'org.locationtech.jts.io:jts-io-common:1.20.0'
+    //    TODO: once all APIs are implemented, remove this dependency
+    implementation 'net.datafaker:datafaker:2.4.2'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    // Shared WZ-SEDE schemas: install ../wz-datahub-schemas/pom.xml from the ConAdmin root.
+    implementation 'wyo.dot.datahub:wz-datahub-schemas-lib:1.0.0-SNAPSHOT'
+
+    compileOnly 'org.projectlombok:lombok:1.18.30'
+    runtimeOnly 'org.postgresql:postgresql:42.7.2'
+
+    annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    annotationProcessor 'org.projectlombok:lombok:1.18.30'
+    annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
+    annotationProcessor "no.entur.mapstruct.spi:protobuf-spi-impl:1.44"
+    annotationProcessor "org.projectlombok:lombok-mapstruct-binding:0.2.0"
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.testcontainers:junit-jupiter'
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.springframework.kafka:spring-kafka-test'
+    testImplementation 'org.testcontainers:kafka'
+    testImplementation 'org.testcontainers:postgresql'
+    testImplementation 'org.assertj:assertj-core:3.26.3'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'net.datafaker:datafaker:2.4.2'
+
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+    testRuntimeOnly 'com.h2database:h2:2.2.224'
+    testAnnotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
+
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    developmentOnly 'org.springframework.boot:spring-boot-docker-compose'
+}
+
+gitProperties {
+    // if .git directory is on the same level as the root project
+    dotGitDirectory = project.rootProject.layout.projectDirectory.dir(".git")
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+test {
+    finalizedBy jacocoTestReport // report is always generated after tests run
+}
+
+jacocoTestReport {
+    dependsOn test // tests are required to run before generating the report
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+// Since bootRun should only ever be used locally, we set the active profile to local
+// to simplify local development
+tasks.named('bootRun') {
+    // make changes to resources trigger a live reload
+    sourceResources sourceSets.main
+    jvmArgs = ["-Dspring.profiles.active=local"]
+}
+
+bootBuildImage {
+    imageName = "wyo.dot.conadmin"
+    tags = ["latest"]
+    environment = [
+            "BP_JVM_VERSION": "21",
+            "BP_SPRING_CLOUD_BINDINGS_DISABLED": "true"  // Disable Spring Cloud Bindings which can interfere with file resolution
+    ]
+    imagePlatform = "linux/amd64"
+
+    publish = false
+}
+
+// clean up frontend resources when running `clean` task. This is necessary
+// since we're placing the built SPA resources in the src (not build) directory. The
+// default clean task doesn't remove any source files (i.e. files under `src`)
+tasks.named('clean') {
+    doLast {
+        delete layout.projectDirectory.dir('src/main/resources/static')
+    }
+}
+
+// This task extracts the built image to a tarball for Ansible deployment
+tasks.register('extractDockerImage', Exec) {
+    dependsOn bootBuildImage
+
+    // Define the output directory
+    def outputDir = layout.buildDirectory.dir("docker")
+    doFirst {
+        // Create output directory if it doesn't exist
+        outputDir.get().asFile.mkdirs()
+    }
+
+    // Command to save the Docker image to a tarball
+    commandLine 'docker', 'save', '-o', "${outputDir.get().asFile}/boot-image.tar", 'wyo.dot.conadmin:latest'
+}
+
+
+spotless {
+    java {
+        importOrder()
+        removeUnusedImports()
+        googleJavaFormat().skipJavadocFormatting()
+        // fix formatting of type annotations
+        formatAnnotations()
+    }
+}
+
+compileJava.dependsOn 'spotlessApply'
+
+openApi {
+  outputDir.set(file("$rootDir"))
+  outputFileName.set('APISpec.json')
+
+  // TODO: Nice to have: Add configuration that would allow us to run the application and generate the docs
+  // without this, "java.lang.IllegalStateException: No Docker Compose file found in directory" is thrown
+  customBootRun {
+    systemProperties.put('spring.docker.compose.enabled', 'false')
+  }
+}

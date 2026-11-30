@@ -1,0 +1,22 @@
+spring:
+  kafka:
+    admin:
+      auto-create: false
+    listener:
+      auto-startup: false
+  datasource:
+    hikari:
+      read-only: true
+      maximum-pool-size: 3
+      minimum-idle: 1
+      idle-timeout: 30000
+
+conadmin:
+  scheduling:
+    enabled: false
+email:
+  enabled: false
+# Delivery is supplied separately; the public application has no TIM provider.
+tim:
+  publishing:
+    enabled: false

@@ -1,0 +1,154 @@
+import org.springframework.boot.gradle.tasks.run.BootRun
+
+// Root project build file
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.flywaydb:flyway-database-postgresql:10.20.1")
+    }
+}
+
+plugins {
+    id 'org.springframework.boot' version '3.4.12' apply false
+    id 'io.spring.dependency-management' version '1.1.7' apply false
+    id 'org.flywaydb.flyway' version "11.8.0" apply false
+    id "com.github.node-gradle.node" version "7.1.0"
+    id 'com.diffplug.spotless' version '7.0.2' apply false
+    id 'org.openapi.generator' version '7.7.0' apply false
+}
+
+allprojects {
+    repositories {
+        mavenCentral()
+        mavenLocal() // Look in local Maven repository for protobuf lib
+    }
+}
+
+node {
+    // The Node.js project directory location
+    // This is where the package.json file and node_modules directory are located
+    nodeProjectDir = layout.projectDirectory.dir("frontend")
+
+    // Download Node/npm only when running in CI
+    download = System.getenv('CI') == 'true'
+
+    // Specify the Node.js version to use
+    version = '24.14.0'
+
+    // Specify where node is available when running in CI
+    workDir = layout.projectDirectory.dir("nodejs")
+}
+
+npmInstall {
+    inputs.file("frontend/package.json")
+    inputs.file("frontend/package-lock.json")
+    inputs.file("client-api/package.json")
+    inputs.file("client-api/package-lock.json")
+    outputs.dir("frontend/node_modules")
+    outputs.dir("client-api/node_modules")
+}
+
+tasks.register('npmBuild', NpmTask) {
+    inputs.dir("frontend/src")
+    inputs.file("frontend/package.json")
+    inputs.file("frontend/package-lock.json")
+    inputs.file("frontend/index.html")
+    inputs.file("frontend/vite.config.ts")
+    inputs.file("frontend/tsconfig.json")
+    inputs.file("frontend/tsconfig.app.json")
+    inputs.file("frontend/tsconfig.node.json")
+
+    // set this to avoid node/npm task execution if no changes in web files
+    outputs.dir(layout.projectDirectory.dir("frontend/dist"))
+    dependsOn npmInstall
+
+    args = ['run', 'build']
+}
+
+tasks.register('npmLint', NpmTask) {
+    dependsOn npmInstall
+    args = ['run', 'lint']
+}
+
+tasks.register('npmTest', NpmTask) {
+    dependsOn npmInstall, npmLint
+    args = ['run', 'test']
+}
+
+tasks.register('processFrontendResources', Sync) {
+    var frontendProjectBuildDir = layout.projectDirectory.dir("frontend/dist")
+
+    var frontendResourcesDir = project(":server").layout.projectDirectory.dir('src/main/resources/static')
+
+    dependsOn npmBuild
+
+    from(frontendProjectBuildDir)
+    into(frontendResourcesDir)
+
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
+subprojects {
+// make java builds depend on npmBuild
+    tasks.withType(ProcessResources).configureEach {
+        // Make sure processFrontendResources runs before processResources
+        dependsOn(':processFrontendResources')
+
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+
+        // Ensure static resources are included
+        from("src/main/resources") {
+            include "static/**"
+        }
+    }
+
+    // Make bootRun depend on processFrontendResources
+    tasks.withType(BootRun).configureEach {
+        dependsOn(':processFrontendResources')
+    }
+}
+
+
+// Function to read env file
+def loadEnvFile(String filePath) {
+    def props = [:]
+    def envFile = file(filePath)
+    if (envFile.exists()) {
+        envFile.eachLine { line ->
+            if (!line.startsWith('#') && line.contains('=')) {
+                def parts = line.split('=', 2)
+                if (parts.length == 2) {
+                    def key = parts[0].trim()
+                    def value = parts[1].trim()
+                    // Remove quotes if present
+                    if (value.startsWith('"') && value.endsWith('"')) {
+                        value = value.substring(1, value.length() - 1)
+                    }
+                    props[key] = value
+                }
+            }
+        }
+    }
+    return props
+}
+
+// Load environment variables
+def envVars = loadEnvFile('.env')
+def dbUrl =  "jdbc:postgresql://${envVars.POSTGRES_HOST}:${envVars.POSTGRES_PORT}/${envVars.POSTGRES_DB_NAME}"
+
+// Configure Flyway for all projects that apply the flyway plugin
+subprojects {
+    plugins.withId('org.flywaydb.flyway') {
+        flyway {
+            url = dbUrl
+            user = envVars.getOrDefault('POSTGRES_USERNAME', 'postgres')
+            password = envVars.getOrDefault('POSTGRES_PASSWORD', 'postgres')
+            driver = 'org.postgresql.Driver'
+            baselineOnMigrate = false
+            defaultSchema = "conadmin"
+            schemas = ["conadmin"]
+        }
+    }
+}
