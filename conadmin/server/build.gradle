@@ -103,8 +103,7 @@ dependencies {
 }
 
 gitProperties {
-    // if .git directory is on the same level as the root project
-    dotGitDirectory = project.rootProject.layout.projectDirectory.dir(".git")
+    dotGitDirectory = project.rootProject.layout.projectDirectory.dir("../.git")
 }
 
 tasks.named('test') {

@@ -42,13 +42,15 @@ spring:
       client:
         registration:
           oidc:
-            provider: oidc
+            provider: test-oidc
             client-id: test-client
             client-secret: test-secret
             authorization-grant-type: authorization_code
             scope: openid,profile,email
         provider:
           oidc:
+            issuer-uri: https://issuer.test
+          test-oidc:
             authorization-uri: https://issuer.test/authorize
             token-uri: https://issuer.test/token
             jwk-set-uri: https://issuer.test/jwks
@@ -76,6 +78,11 @@ kafka:
     datahub:
       field-device: topic.datahub.field_device
       work-zone: topic.datahub.work_zone
+management:
+  health:
+    oidc:
+      # Tests have no reachable identity provider.
+      enabled: false
 logging:
   level:
     org.springframework.kafka: off
