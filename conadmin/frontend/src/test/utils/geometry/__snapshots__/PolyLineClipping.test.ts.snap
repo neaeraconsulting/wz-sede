@@ -1,0 +1,67 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`clipPolylineByMilepost > snapshots > snapshot: complex multi-segment clip 1`] = `
+[
+  [
+    [
+      100,
+      50,
+      15,
+    ],
+    [
+      100,
+      100,
+      20,
+    ],
+    [
+      200,
+      100,
+      30,
+    ],
+    [
+      200,
+      150,
+      35,
+    ],
+  ],
+]
+`;
+
+exports[`clipPolylineByMilepost > snapshots > snapshot: multipart polyline with mixed directions 1`] = `
+[
+  [
+    [
+      20,
+      0,
+      10,
+    ],
+    [
+      50,
+      0,
+      25,
+    ],
+    [
+      100,
+      0,
+      50,
+    ],
+  ],
+  [
+    [
+      20,
+      100,
+      90,
+    ],
+    [
+      50,
+      100,
+      75,
+    ],
+    [
+      100,
+      100,
+      50,
+    ],
+  ],
+]
+`;

@@ -1,0 +1,83 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost:5432}/conadmin
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+    # The local Postgres container installs schema version 1 and demo data on first initialization.
+    baseline-on-migrate: true
+    baseline-version: 1
+    locations: classpath:db/migration
+    default-schema: conadmin
+  docker:
+    compose:
+      lifecycle-management: start_and_stop
+      enabled: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      auto-offset-reset: earliest
+      group-id: conadmin
+  security:
+    oauth2:
+      client:
+        registration:
+          oidc:
+            client-id: conadmin
+            client-secret: local-conadmin-secret
+        provider:
+          oidc:
+            issuer-uri: http://localhost:8081/realms/conadmin
+
+spring.mail:
+  host: localhost
+  port: 1025 # Mailpit port for local testing
+  properties:
+    mail:
+      smtp:
+        starttls:
+          enable: false
+          required: false
+
+email:
+  enabled: true
+  from-address: noreply@example.org
+  conadmin-url: http://localhost:8080
+  bcc: []
+  notifications:
+    project-milestones:
+      contact-type-code: P
+      start-advance-notice-days: 10
+      completion-advance-notice-days: 10
+server:
+  servlet:
+    session:
+      cookie:
+        secure: false
+  ssl:
+    enabled: false
+
+management:
+  endpoint:
+    configprops:
+      show-values: never
+  endpoints:
+    web:
+      cors:
+        allowed-origins:
+        - "*"
+        allowed-methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        allow-credentials: false
+
+# Match the generic role in the local demo realm.
+conadmin:
+  auth:
+    editor-roles: editor

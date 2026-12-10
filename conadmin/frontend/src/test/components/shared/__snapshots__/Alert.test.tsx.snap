@@ -1,0 +1,369 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Alert > snapshots > renders danger variant 1`] = `
+<div>
+  <div
+    class="mb-4 rounded-lg border p-4 outline-none border-red-400 bg-red-100 dark:border-red-500 dark:bg-red-900/30"
+    tabindex="-1"
+  >
+    <div
+      class="flex items-start"
+    >
+      <svg
+        class="mt-0.5 h-5 w-5 text-red-600 dark:text-red-300"
+        fill="currentColor"
+        height="1em"
+        stroke="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 0h24v24H0z"
+          fill="none"
+        />
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+        />
+      </svg>
+      <div
+        class="ml-3 flex-1"
+      >
+        <h3
+          class="text-sm font-medium text-red-900 dark:text-red-200"
+        >
+          This is a danger message
+        </h3>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Alert > snapshots > renders error variant 1`] = `
+<div>
+  <div
+    class="mb-4 rounded-lg border p-4 outline-none border-red-300 bg-red-50 dark:border-red-600 dark:bg-red-900/20"
+    tabindex="-1"
+  >
+    <div
+      class="flex items-start"
+    >
+      <svg
+        class="mt-0.5 h-5 w-5 text-red-500 dark:text-red-400"
+        fill="currentColor"
+        height="1em"
+        stroke="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 0h24v24H0z"
+          fill="none"
+        />
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+        />
+      </svg>
+      <div
+        class="ml-3 flex-1"
+      >
+        <h3
+          class="text-sm font-medium text-red-800 dark:text-red-300"
+        >
+          This is an error message
+        </h3>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Alert > snapshots > renders info variant 1`] = `
+<div>
+  <div
+    class="mb-4 rounded-lg border p-4 outline-none border-blue-300 bg-blue-50 dark:border-blue-600 dark:bg-blue-900/20"
+    tabindex="-1"
+  >
+    <div
+      class="flex items-start"
+    >
+      <svg
+        class="mt-0.5 h-5 w-5 text-blue-500 dark:text-blue-400"
+        fill="currentColor"
+        height="1em"
+        stroke="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 0h24v24H0z"
+          fill="none"
+        />
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"
+        />
+      </svg>
+      <div
+        class="ml-3 flex-1"
+      >
+        <h3
+          class="text-sm font-medium text-blue-800 dark:text-blue-300"
+        >
+          This is an info message
+        </h3>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Alert > snapshots > renders success variant 1`] = `
+<div>
+  <div
+    class="mb-4 rounded-lg border p-4 outline-none border-green-300 bg-green-50 dark:border-green-600 dark:bg-green-900/20"
+    tabindex="-1"
+  >
+    <div
+      class="flex items-start"
+    >
+      <svg
+        class="mt-0.5 h-5 w-5 text-green-500 dark:text-green-400"
+        fill="currentColor"
+        height="1em"
+        stroke="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 0h24v24H0z"
+          fill="none"
+        />
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+        />
+      </svg>
+      <div
+        class="ml-3 flex-1"
+      >
+        <h3
+          class="text-sm font-medium text-green-800 dark:text-green-300"
+        >
+          This is a success message
+        </h3>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Alert > snapshots > renders with Error object details collapsed 1`] = `
+<div>
+  <div
+    class="mb-4 rounded-lg border p-4 outline-none border-red-300 bg-red-50 dark:border-red-600 dark:bg-red-900/20"
+    tabindex="-1"
+  >
+    <div
+      class="flex items-start"
+    >
+      <svg
+        class="mt-0.5 h-5 w-5 text-red-500 dark:text-red-400"
+        fill="currentColor"
+        height="1em"
+        stroke="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 0h24v24H0z"
+          fill="none"
+        />
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+        />
+      </svg>
+      <div
+        class="ml-3 flex-1"
+      >
+        <h3
+          class="text-sm font-medium text-red-800 dark:text-red-300"
+        >
+          Error occurred
+        </h3>
+        <div
+          class="mt-2"
+        >
+          <button
+            class="flex items-center text-xs text-red-700 hover:text-red-900 dark:text-red-400 dark:hover:text-red-200"
+            type="button"
+          >
+            <svg
+              class="mr-1 h-3 w-3"
+              fill="currentColor"
+              height="1em"
+              stroke="currentColor"
+              stroke-width="0"
+              viewBox="0 0 24 24"
+              width="1em"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z"
+              />
+            </svg>
+            Show details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Alert > snapshots > renders with details expanded 1`] = `
+<div>
+  <div
+    class="mb-4 rounded-lg border p-4 outline-none border-red-400 bg-red-100 dark:border-red-500 dark:bg-red-900/30"
+    tabindex="-1"
+  >
+    <div
+      class="flex items-start"
+    >
+      <svg
+        class="mt-0.5 h-5 w-5 text-red-600 dark:text-red-300"
+        fill="currentColor"
+        height="1em"
+        stroke="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 0h24v24H0z"
+          fill="none"
+        />
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+        />
+      </svg>
+      <div
+        class="ml-3 flex-1"
+      >
+        <h3
+          class="text-sm font-medium text-red-900 dark:text-red-200"
+        >
+          Danger message
+        </h3>
+        <div
+          class="mt-2"
+        >
+          <button
+            class="flex items-center text-xs text-red-800 hover:text-red-950 dark:text-red-300 dark:hover:text-red-100"
+            type="button"
+          >
+            <svg
+              class="mr-1 h-3 w-3"
+              fill="currentColor"
+              height="1em"
+              stroke="currentColor"
+              stroke-width="0"
+              viewBox="0 0 24 24"
+              width="1em"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M16.293 9.293 12 13.586 7.707 9.293l-1.414 1.414L12 16.414l5.707-5.707z"
+              />
+            </svg>
+            Show details
+          </button>
+          <div
+            class="mt-2 rounded p-2 text-xs bg-red-200 dark:bg-red-800/40 text-red-900 dark:text-red-200"
+          >
+            <pre
+              class="font-mono break-words whitespace-pre-wrap"
+            >
+              Additional danger details
+            </pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Alert > snapshots > renders with string details collapsed 1`] = `
+<div>
+  <div
+    class="mb-4 rounded-lg border p-4 outline-none border-red-300 bg-red-50 dark:border-red-600 dark:bg-red-900/20"
+    tabindex="-1"
+  >
+    <div
+      class="flex items-start"
+    >
+      <svg
+        class="mt-0.5 h-5 w-5 text-red-500 dark:text-red-400"
+        fill="currentColor"
+        height="1em"
+        stroke="currentColor"
+        stroke-width="0"
+        viewBox="0 0 24 24"
+        width="1em"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M0 0h24v24H0z"
+          fill="none"
+        />
+        <path
+          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+        />
+      </svg>
+      <div
+        class="ml-3 flex-1"
+      >
+        <h3
+          class="text-sm font-medium text-red-800 dark:text-red-300"
+        >
+          Error occurred
+        </h3>
+        <div
+          class="mt-2"
+        >
+          <button
+            class="flex items-center text-xs text-red-700 hover:text-red-900 dark:text-red-400 dark:hover:text-red-200"
+            type="button"
+          >
+            <svg
+              class="mr-1 h-3 w-3"
+              fill="currentColor"
+              height="1em"
+              stroke="currentColor"
+              stroke-width="0"
+              viewBox="0 0 24 24"
+              width="1em"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10.707 17.707 16.414 12l-5.707-5.707-1.414 1.414L13.586 12l-4.293 4.293z"
+              />
+            </svg>
+            Show details
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

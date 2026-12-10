@@ -1,0 +1,104 @@
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    clean-disabled: false
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      modify-topic-configs: true
+      fail-fast: false
+      auto-create: true
+      operation-timeout: 1s
+    listener:
+      auto-startup: false
+      ack-mode: MANUAL_IMMEDIATE
+      concurrency: 1
+    consumer:
+      auto-offset-reset: earliest
+      group-id: conadmin
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      enable-auto-commit: false
+      max-poll-records: 100
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+      acks: all
+      retries: 0
+  http:
+    client:
+      read-timeout: 30s
+  mail:
+    host: localhost
+    port: 25
+  security:
+    oauth2:
+      client:
+        registration:
+          oidc:
+            provider: test-oidc
+            client-id: test-client
+            client-secret: test-secret
+            authorization-grant-type: authorization_code
+            scope: openid,profile,email
+        provider:
+          oidc:
+            issuer-uri: https://issuer.test
+          test-oidc:
+            authorization-uri: https://issuer.test/authorize
+            token-uri: https://issuer.test/token
+            jwk-set-uri: https://issuer.test/jwks
+            user-info-uri: https://issuer.test/userinfo
+            user-name-attribute: sub
+email:
+  from-address: no-reply@example.org
+  enabled: false
+  conadmin-url: http://localhost:8080
+  # Pinned empty: application.yaml defaults this from EMAIL_BCC in .env, and the {{EMAIL_BCC}}
+  # placeholder fails the @Email constraint on EmailProperties.bcc.
+  bcc: []
+  notifications:
+    project-milestones:
+      contact-type-code: A
+      start-advance-notice-days: 10
+      completion-advance-notice-days: 10
+kafka:
+  topics:
+    conadmin:
+      field-device: topic.conadmin.field_device
+      project: topic.conadmin.project
+      road-event-approval: topic.conadmin.road_event_approval
+      road-event-update: topic.conadmin.road_event_update
+    datahub:
+      field-device: topic.datahub.field_device
+      work-zone: topic.datahub.work_zone
+management:
+  health:
+    oidc:
+      # Tests have no reachable identity provider.
+      enabled: false
+logging:
+  level:
+    org.springframework.kafka: off
+
+
+# Everything below is pinned to a literal on purpose. application.yaml pulls these from the
+# repo-root .env via `spring.config.import`, and a freshly generated .env still holds its
+# {{PLACEHOLDER}} template values. Those are strings, so any property typed as a boolean or an
+# integer blows up context startup with a conversion error. Resolving them here keeps the test
+# suite hermetic and independent of whatever a given developer has in .env.
+server:
+  port: 0
+  ssl:
+    enabled: false
+
+# Delivery is supplied separately; the public application has no TIM provider.
+tim:
+  publishing:
+    enabled: false
