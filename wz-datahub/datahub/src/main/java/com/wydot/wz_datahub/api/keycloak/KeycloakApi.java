@@ -1,5 +1,8 @@
 package com.wydot.wz_datahub.api.keycloak;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.wydot.wz_datahub.api.models.keycloak.KeycloakLogoutRequest;
 import com.wydot.wz_datahub.api.models.keycloak.KeycloakLogoutRequestKeycloak;
 import com.wydot.wz_datahub.api.models.keycloak.KeycloakUserInfo;
@@ -7,6 +10,7 @@ import com.wydot.wz_datahub.api.models.keycloak.KeycloakUserInfoAttributes;
 import com.wydot.wz_datahub.api.models.keycloak.KeycloakUserRequest;
 import com.wydot.wz_datahub.api.models.keycloak.TokenPostRequest;
 import com.wydot.wz_datahub.api.models.keycloak.TokenPostRequestKeycloak;
+import com.wydot.wz_datahub.api.models.keycloak.TokenPostRequestServiceAccount;
 import com.wydot.wz_datahub.api.models.keycloak.TokenPostResponse;
 import com.wydot.wz_datahub.api.models.keycloak.TokenRefreshRequest;
 import com.wydot.wz_datahub.api.models.keycloak.TokenRefreshRequestKeycloak;
@@ -18,6 +22,7 @@ import java.util.List;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
@@ -35,12 +40,15 @@ public class KeycloakApi {
     private final String keycloakClientSecret;
 
     private final WebClient webClient;
+    private final ObjectMapper objectMapper;
 
-    public KeycloakApi(KeycloakProperties keycloakProperties, WebClient.Builder webClientBuilder) {
+    public KeycloakApi(KeycloakProperties keycloakProperties, WebClient.Builder webClientBuilder,
+            ObjectMapper objectMapper) {
         this.keycloakRealm = keycloakProperties.getRealm();
         this.keycloakClientId = keycloakProperties.getClientId();
         this.keycloakClientSecret = keycloakProperties.getClientSecret();
         this.webClient = webClientBuilder.baseUrl(keycloakProperties.getEndpoint()).build();
+        this.objectMapper = objectMapper;
     }
 
     public Mono<TokenPostResponse> generateKeycloakToken(TokenPostRequest request) {
@@ -58,10 +66,49 @@ public class KeycloakApi {
                     default -> {
                         log.warn("Received non-success error code: {}", response.statusCode());
                         yield response.bodyToMono(String.class)
-                                .flatMap(body -> Mono.error(new ResponseStatusException(response.statusCode(),
+                                .defaultIfEmpty("")
+                                .flatMap(body -> Mono.error(new ResponseStatusException(tokenErrorStatus(response.statusCode(), body),
                                         String.format("Keycloak returned error: %s", body))));
                     }
                 });
+    }
+
+    public Mono<TokenPostResponse> generateKeycloakTokenSA(TokenPostRequestServiceAccount request) {
+        TokenPostRequestKeycloak requestBody = new TokenPostRequestKeycloak(request);
+
+        return webClient.post()
+                .uri(String.format("/realms/%s/protocol/openid-connect/token", keycloakRealm))
+                .headers(headers -> {
+                    headers.set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
+                })
+                .body(BodyInserters.fromFormData(requestBody.getFormData()))
+                .exchangeToMono(response -> switch (response.statusCode()) {
+                    case HttpStatus.OK -> response.bodyToMono(TokenPostResponse.class);
+                    default -> {
+                        log.warn("Received non-success error code: {}", response.statusCode());
+                        yield response.bodyToMono(String.class)
+                                .defaultIfEmpty("")
+                                .flatMap(body -> Mono.error(
+                                        new ResponseStatusException(tokenErrorStatus(response.statusCode(), body),
+                                                String.format("Keycloak returned error: %s", body))));
+                    }
+                });
+    }
+
+    private HttpStatusCode tokenErrorStatus(HttpStatusCode status, String body) {
+        if (status.value() != HttpStatus.BAD_REQUEST.value() || body.isBlank()) {
+            return status;
+        }
+        try {
+            JsonNode error = objectMapper.readTree(body);
+            if (error != null && "invalid_grant".equals(error.path("error").asText())
+                    && "Invalid user credentials".equals(error.path("error_description").asText())) {
+                return HttpStatus.UNAUTHORIZED;
+            }
+        } catch (JsonProcessingException e) {
+            log.warn("Unable to parse Keycloak token error response as JSON; preserving status {}", status);
+        }
+        return status;
     }
 
     public Mono<TokenPostResponse> refreshKeycloakToken(TokenRefreshRequest request) {

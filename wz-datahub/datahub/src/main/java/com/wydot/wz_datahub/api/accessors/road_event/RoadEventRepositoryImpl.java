@@ -18,8 +18,11 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.wydot.wz_datahub.api.models.update_processing.ObservationSource;
 
@@ -33,8 +36,8 @@ public class RoadEventRepositoryImpl
     private final String COLLECTION_NAME = "road_events";
     private final String ID_FIELD = "roadEvent.id";
     private final String USER_ID_FIELD = "roadEvent.keycloakId";
-    private final String EVENT_START_DATE_FIELD = "start_date";
-    private final String EVENT_END_DATE_FIELD = "end_date";
+    private final String EVENT_START_DATE_FIELD = "roadEvent.startDate";
+    private final String EVENT_END_DATE_FIELD = "roadEvent.endDate";
     private final String OBSERVATION_VALID_FROM_FIELD = "observations.validFrom";
     private final String OBSERVATION_VALID_TO_FIELD = "observations.validTo";
     private final String OBSERVATION_SOURCE_FIELD = "observations.source";
@@ -192,6 +195,48 @@ public class RoadEventRepositoryImpl
 
         List<Document> results = mongoTemplate.find(query, Document.class, COLLECTION_NAME);
         return parseRoadEventWrappers(results);
+    }
+
+    @Override
+    public List<Long> findExpiredRoadEventIds(List<Long> roadEventIds, Instant now) {
+        if (roadEventIds == null || roadEventIds.isEmpty() || now == null) {
+            return List.of();
+        }
+
+        List<Long> distinctRoadEventIds = roadEventIds.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (distinctRoadEventIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> requestedIds = distinctRoadEventIds.stream()
+                .map(String::valueOf)
+                .toList();
+
+        Criteria criteria = new Criteria().andOperator(
+                Criteria.where(ID_FIELD).in(requestedIds),
+                Criteria.where(EVENT_END_DATE_FIELD).lt(now.toString()));
+        List<Document> results = mongoTemplate.find(new Query(criteria), Document.class, COLLECTION_NAME);
+        Set<Long> expiredIds = parseRoadEventWrappers(results).stream()
+                .map(RoadEventWrapper::getRoadEvent)
+                .filter(Objects::nonNull)
+                .map(roadEvent -> roadEvent.getId())
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        List<String> existingIdValues = mongoTemplate.findDistinct(
+                new Query(Criteria.where(ID_FIELD).in(requestedIds)),
+                ID_FIELD,
+                COLLECTION_NAME,
+                Document.class,
+                String.class);
+        Set<String> existingIds = new HashSet<>(existingIdValues);
+
+        return distinctRoadEventIds.stream()
+                .filter(id -> !existingIds.contains(String.valueOf(id)) || expiredIds.contains(id))
+                .toList();
     }
 
     @Override

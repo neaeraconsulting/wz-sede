@@ -6,6 +6,9 @@ import com.wydot.wz_datahub.api.models.wrappers.RoadEventWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.time.Instant;
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -38,5 +41,12 @@ public class RoadEventsController {
                 eventStartTimeMin, eventStartTimeMax, eventEndTimeMin, eventEndTimeMax,
                 PageRequest.of(page, size), RoadEventWrapper.RoadEventIdOnly.class)
                 .map(RoadEventWrapper.RoadEventIdOnly::getId));
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN') || hasRole('ROLE_USER') || hasRole('ROLE_SERVICE')")
+    @PostMapping("/expired")
+    public Mono<Long[]> getExpiredRoadEvents(@RequestBody List<Long> roadEventIds) {
+        return Mono.just(roadEventRepository.findExpiredRoadEventIds(roadEventIds, Instant.now())
+                .toArray(Long[]::new));
     }
 }

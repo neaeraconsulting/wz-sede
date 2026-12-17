@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.ExchangeStrategies;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientRequestException;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -76,6 +77,10 @@ public class GisApiColorado {
                                     return Mono.error(new ResponseStatusException(response.statusCode(),
                                             "Failed to get measure from geometry: " + body));
                                 }
+                            })
+                            .onErrorResume(WebClientRequestException.class, error -> {
+                                log.error("Colorado GIS MeasureAtPoint request failed: {}", error.getMessage());
+                                return Mono.empty();
                             });
                 });
     }

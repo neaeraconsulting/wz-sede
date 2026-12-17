@@ -45,6 +45,8 @@ public interface RoadEventRepository {
 
     List<RoadEventWrapper> findRoadEventIdsWithExpiredObservations(Instant now);
 
+    List<Long> findExpiredRoadEventIds(List<Long> roadEventIds, Instant now);
+
     List<RoadEventWrapper> findRoadEventsWithRecentlyActiveObservations(Instant windowStart, Instant windowEnd);
 
     void update(Long id, RoadEventWrapper roadEvent);

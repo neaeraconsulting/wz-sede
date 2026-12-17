@@ -40,23 +40,20 @@ public class KeycloakSecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(request -> request
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // Allow CORS preflight
-                        .requestMatchers(HttpMethod.GET, "/auth/token").permitAll() // permit token generation
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs",
+                                "/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/auth/token", "/auth/token-sa",
+                                "/auth/refresh", "/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/app/version").permitAll() // permit app version check
                         .requestMatchers(HttpMethod.POST, "/auth/registration").permitAll() // permit user registration
                         .requestMatchers(HttpMethod.POST, "/wzam/support-request").permitAll() // permit support request
                         .requestMatchers(HttpMethod.POST, "/auth/forgot-password").permitAll() // permit password reset request
                         .requestMatchers(HttpMethod.POST, "/auth/reset-password").permitAll() // permit password reset with code
-                        .requestMatchers("/**").access(AccessController::checkAccess)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServerConfigurer -> resourceServerConfigurer.jwt(
                         jwtConfigurer -> jwtConfigurer.jwtAuthenticationConverter(keycloakJwtAuthenticationConverter)
 
                 ))
                 .build();
-    }
-
-    @Bean
-    AccessController accessController() {
-        return new AccessController();
     }
 }

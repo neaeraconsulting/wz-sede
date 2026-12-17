@@ -90,6 +90,14 @@
       "clientRole" : false,
       "containerId" : "037b0768-b8f1-4c18-a419-de941aa65888",
       "attributes" : { }
+    }, {
+      "id" : "e8b45158-2866-4d3e-80db-43373aca52d1",
+      "name" : "ROLE_SERVICE",
+      "description" : "",
+      "composite" : false,
+      "clientRole" : false,
+      "containerId" : "037b0768-b8f1-4c18-a419-de941aa65888",
+      "attributes" : { }
     } ],
     "client" : {
       "realm-management" : [ {
@@ -447,7 +455,7 @@
     "credentials" : [ ],
     "disableableCredentialTypes" : [ ],
     "requiredActions" : [ ],
-    "realmRoles" : [ "default-roles-wzam" ],
+    "realmRoles" : [ "default-roles-wzam", "ROLE_SERVICE" ],
     "clientRoles" : {
       "realm-management" : [ "query-users", "manage-users", "query-groups", "view-users", "manage-realm" ]
     },

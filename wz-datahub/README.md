@@ -6,21 +6,24 @@ The DataHub data flows and interfaces are shown here: ![Dataflow Diagram](./data
 
 This repository contains the following sub-projects:
 
+- /api
+  - API for receiving reports from the reporting app, and managing reports in Postgres
+  - Framework: Python [FastAPI](https://fastapi.tiangolo.com/)
 - /datahub
   - DataHub application, which handles receiving external data, processing requested updates, and generating output messages
   - Framework: Java SpringBoot
-- /jpo-utils
-  - Submodule with utility scripts for managing MongoDB and other infrastructure components
 - /resources
   - Keycloak and Postgres database configuration scripts
-- /sample_messages
-  - Directory containing sample message files for testing and reference
 
 ## Installation
 
-1. Make a copy of the sample.env file and rename it to .env. Fill out the environment variables in the .env file. The .env file is used to set up the database connection and other environment variables for the application.
+1. Initialize git submodules
 
-Docker builds use the repository root as the build context so the shared `wz-datahub-schemas` project is available (`docker compose` handles this).
+```sh
+git submodule update --init
+```
+
+2. Make a copy of the .env.sample file and rename it to .env. Fill out the environment variables in the .env file. The .env file is used to set up the database connection and other environment variables for the application.
 
 ## Usage
 
@@ -32,11 +35,8 @@ After setting up your environment file, use the following command to run all of 
 docker compose up --build -d
 ```
 
-This will run images defined in the COMPOSE_PROFILES env var. This project includes the following docker containers:
+This will run the following images:
 
-- datahub: DataHub application, which handles receiving external data, processing requested updates, and generating output messages
+- wzam_api: Python api which handles interactions with the reporting app and reads/writes data to postgres
 - wzam_keycloak: Keycloak image which handles api and reporting app authentication
 - wzam_postgres: PostgreSQL server which stores project, road segment, activity area, reports, and recordings
-- mongo_full: MongoDB server for storing work zone data
-- kafka_full: Kafka broker for message streaming
-- kafka_connect: Kafka Connect for integrating Kafka with other systems

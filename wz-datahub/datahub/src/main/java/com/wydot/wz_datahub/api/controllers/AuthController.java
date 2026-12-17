@@ -1,6 +1,7 @@
 package com.wydot.wz_datahub.api.controllers;
 
 import com.wydot.wz_datahub.api.models.keycloak.TokenPostRequest;
+import com.wydot.wz_datahub.api.models.keycloak.TokenPostRequestServiceAccount;
 import com.wydot.wz_datahub.api.models.keycloak.TokenPostResponse;
 import com.wydot.wz_datahub.api.models.keycloak.TokenRefreshRequest;
 import com.wydot.wz_datahub.api.notifications.SlackNotificationApi;
@@ -40,6 +41,11 @@ public class AuthController {
     @PostMapping(value = "/token", produces = "application/json")
     public Mono<TokenPostResponse> generateToken(@RequestBody TokenPostRequest request) {
         return keycloakApi.generateKeycloakToken(request);
+    }
+
+    @PostMapping(value = "/token-sa", produces = "application/json")
+    public Mono<TokenPostResponse> generateTokenSA(@RequestBody TokenPostRequestServiceAccount request) {
+        return keycloakApi.generateKeycloakTokenSA(request);
     }
 
     @PostMapping(value = "/refresh", produces = "application/json")

@@ -8,3 +8,19 @@ This project was generated using [spring initalizr](https://start.spring.io/#!ty
 $env:SPRING_PROFILES_ACTIVE="dev"
 mvn spring-boot:run
 ```
+
+## Token errors
+
+`POST /auth/token` returns HTTP 401 when Keycloak returns HTTP 400 with
+`error` set to `invalid_grant` and `error_description` set to
+`Invalid user credentials`. Other Keycloak error statuses are preserved.
+
+## Mapbox access token
+
+Set `MAPBOX_ACCESS_TOKEN` in the API environment. Authenticated users with the
+`ROLE_USER` Keycloak role can retrieve it with `GET /app/mapbox-token`; the
+response body is the raw token as plain text and is marked
+`Cache-Control: no-store`.
+The endpoint returns HTTP 503 until the token is configured. Use a Mapbox
+public token with only the required scopes and appropriate URL restrictions;
+any authorized mobile user can read and extract this token.

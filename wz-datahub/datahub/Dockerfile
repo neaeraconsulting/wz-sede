@@ -1,5 +1,4 @@
-# Build context is the repository root (see wz-datahub/docker-compose.yml)
-# Stage 1: Build the application and shared schemas
+# Stage 1: Build the application and submodule
 FROM maven:3.9.4-eclipse-temurin-21 AS build
 
 # Install a specific version of protoc (Protobuf compiler)
@@ -12,11 +11,11 @@ RUN apt-get update && apt-get install -y wget unzip && \
 WORKDIR /app
 
 # Copy the Maven project files
-COPY wz-datahub/datahub/pom.xml .
-COPY wz-datahub-schemas ./wz-datahub-schemas
-COPY wz-datahub/datahub/src ./src
+COPY pom.xml . 
+COPY ./wz-datahub-schemas ./wz-datahub-schemas
+COPY src ./src
 
-# Build the wz-datahub-schemas library
+# Build the wz-datahub-schemas submodule
 RUN mvn -f wz-datahub-schemas/pom.xml clean install -DskipTests
 
 # Build the main application

@@ -31,9 +31,11 @@ public class AppVersionFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
 
-        // Always pass OPTIONS (CORS preflight) and the version endpoint itself
+        // Always pass OPTIONS (CORS preflight), version checks, and support requests.
         if (HttpMethod.OPTIONS.name().equalsIgnoreCase(request.getMethod())
-                || request.getRequestURI().endsWith("/app/version")) {
+                || request.getRequestURI().endsWith("/app/version")
+                || (HttpMethod.POST.name().equalsIgnoreCase(request.getMethod())
+                        && request.getRequestURI().endsWith("/wzam/support-request"))) {
             filterChain.doFilter(request, response);
             return;
         }

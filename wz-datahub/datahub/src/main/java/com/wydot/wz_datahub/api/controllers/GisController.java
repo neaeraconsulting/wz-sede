@@ -29,7 +29,7 @@ public class GisController {
     private final GisApiWyoming gisApi;
     private final GisService gisService;
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("closest-route-to-measure")
     public Mono<RouteAndMeasure> getClosestRouteAndMeasure(
             @RequestParam double latitude,
@@ -39,7 +39,7 @@ public class GisController {
         return gisService.getClosestRouteAndMeasure(latLng, tolerance);
     }
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("expected-route-and-measure")
     public Mono<RouteAndMeasure> getExpectedRouteAndMeasure(
             @RequestParam double latitude,
@@ -50,7 +50,7 @@ public class GisController {
         return gisService.getExpectedRouteAndMeasure(latLng, tolerance, expectedRouteId);
     }
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("matching-route-and-measure")
     public Mono<RouteAndMeasureRange> getMatchingRouteAndMeasure(
             @RequestParam double latitude1,
@@ -63,7 +63,7 @@ public class GisController {
         return gisService.getMatchingRouteAndMeasure(latLng1, latLng2, tolerance);
     }
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("translate-measure")
     public Mono<RouteAndMeasure> translateMeasure(
             @RequestParam String routeId,
@@ -72,7 +72,7 @@ public class GisController {
         return gisService.translateMeasure(ram);
     }
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("route-geometry")
     public Mono<List<LatLng>> getRouteGeometry(
             @RequestParam String routeId,
@@ -82,7 +82,7 @@ public class GisController {
         return gisService.getRouteGeometry(ram);
     }
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("route-geometry-with-measures")
     public Mono<List<LatLngAndMilepost>> getRouteGeometryWithMeasures(
             @RequestParam String routeId,
@@ -92,7 +92,7 @@ public class GisController {
         return gisService.getRouteGeometryWithMeasures(ram);
     }
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("geometry-for-measure")
     public Mono<LatLng> getGeometryForMeasure(
             @RequestParam String routeId,
@@ -101,7 +101,7 @@ public class GisController {
         return gisService.getGeometryForMeasure(ram);
     }
 
-    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_USER') or hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("road-name")
     public Mono<String> getRoadName(
             @RequestParam String routeId,
@@ -111,7 +111,7 @@ public class GisController {
         return gisService.getRoadName(ram);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("/wydot/geometryToMeasure")
     public Mono<GeometryToMeasureResponse> geometryToMeasure(
             @RequestParam double latitude,
@@ -121,7 +121,7 @@ public class GisController {
         return gisApi.geometryToMeasure(latLng, tolerance);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("/wydot/queryAttributeSet")
     public Mono<QueryAttributeSetResponse> queryAttributeSet(
             @RequestParam String routeId,
@@ -130,7 +130,7 @@ public class GisController {
         return gisApi.queryAttributeSet(routeId, fromMeasure, toMeasure);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("/wydot/translate")
     public Mono<TranslateResponse> translate(
             @RequestParam String routeId,
@@ -138,7 +138,7 @@ public class GisController {
         return gisApi.translate(routeId, measure);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("/wydot/measureToGeometry")
     public Mono<MeasureToGeometryResponse> measureToGeometry(
             @RequestParam String routeId,
@@ -146,7 +146,7 @@ public class GisController {
         return gisApi.measureToGeometry(routeId, measure);
     }
 
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN') or hasRole('ROLE_SERVICE')")
     @GetMapping("/wydot/measureToGeometryRange")
     public Mono<MeasureToGeometryResponse> measureToGeometryRange(
             @RequestParam String routeId,

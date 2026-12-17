@@ -75,6 +75,8 @@ audit:
 app-version:
   minimum-version: ${APP_MINIMUM_VERSION:0.0.0}
   latest-version: ${APP_LATEST_VERSION:0.0.0}
+mobile-app:
+  mapbox-access-token: ${MAPBOX_ACCESS_TOKEN:}
 slack-notification:
   new-user-registration:
     enabled: ${SLACK_USER_REGISTRATION_NOTIFICATION_ENABLED:true}

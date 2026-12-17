@@ -35,14 +35,23 @@ public class TokenPostRequestKeycloak {
         this.scope = "openid";
     }
 
+    public TokenPostRequestKeycloak(TokenPostRequestServiceAccount request) {
+        this.clientId = request.getClientId();
+        this.clientSecret = request.getClientSecret();
+        this.grantType = "client_credentials";
+    }
+
     public MultiValueMap<String, String> getFormData() {
         MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
         formData.add("client_id", clientId);
         formData.add("client_secret", clientSecret);
         formData.add("grant_type", grantType);
-        formData.add("scope", scope);
-        formData.add("username", username);
-        formData.add("password", password);
+        if (scope != null)
+            formData.add("scope", scope);
+        if (username != null)
+            formData.add("username", username);
+        if (password != null)
+            formData.add("password", password);
         return formData;
     }
 }

@@ -24,7 +24,7 @@ public class CorsUtil {
         UrlBasedCorsConfigurationSource defaultUrlBasedCorsConfigSource = new UrlBasedCorsConfigurationSource();
         CorsConfiguration corsConfiguration = new CorsConfiguration().applyPermitDefaultValues();
         corsConfiguration.addAllowedOrigin(corsAllowedOrigin);
-        List.of("GET", "POST", "PUT", "DELETE", "OPTIONS").forEach(corsConfiguration::addAllowedMethod);
+        List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS").forEach(corsConfiguration::addAllowedMethod);
         defaultUrlBasedCorsConfigSource.registerCorsConfiguration("/**", corsConfiguration);
 
         cors.configurationSource(req -> {

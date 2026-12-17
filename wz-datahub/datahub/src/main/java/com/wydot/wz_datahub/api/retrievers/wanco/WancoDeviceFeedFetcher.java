@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import com.wydot.wz_datahub.api.accessors.data_source.DataSourceSummaryRepository;
 import com.wydot.wz_datahub.api.accessors.field_devices.FieldDeviceLinkRepository;
@@ -48,9 +49,14 @@ public class WancoDeviceFeedFetcher {
             log.debug("Wanco ingestion is disabled, skipping feed fetch.");
             return;
         }
-        List<FieldDeviceReading> readings = fetchDeviceFeeds();
-        dataSourceSummaryRepository.update(DataFeedSourceSummary.Wanco());
-        log.info("Successfully fetched {} Wanco devices.", readings.size());
+        try {
+            List<FieldDeviceReading> readings = fetchDeviceFeeds();
+            dataSourceSummaryRepository.update(DataFeedSourceSummary.Wanco());
+            log.info("Successfully fetched {} Wanco devices.", readings.size());
+        } catch (WebClientResponseException.TooManyRequests e) {
+            log.error("Wanco API rate-limited a request (HTTP 429); skipping this fetch cycle: {}",
+                    e.getMessage());
+        }
 
     }
 

@@ -74,8 +74,7 @@ services:
       - deployment
       - all
     build:
-      context: ..
-      dockerfile: wz-datahub/datahub/Dockerfile
+      context: ./datahub
     image: datahub:latest
     restart: always
     ports:
@@ -156,6 +155,7 @@ services:
 
       APP_MINIMUM_VERSION: ${APP_MINIMUM_VERSION}
       APP_LATEST_VERSION: ${APP_LATEST_VERSION}
+      MAPBOX_ACCESS_TOKEN: ${MAPBOX_ACCESS_TOKEN:-}
 
       MAIL_HOST: ${MAIL_HOST}
       MAIL_PORT: ${MAIL_PORT}
