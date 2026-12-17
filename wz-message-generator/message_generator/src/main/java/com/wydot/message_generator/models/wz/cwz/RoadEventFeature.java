@@ -15,7 +15,7 @@ import java.util.List;
  *      "https://github.com/usdot-jpo-ode/wzdx/blob/main/spec-content/objects/RoadEventFeature.md">RoadEventFeature</a>
  */
 @Data
-@Builder
+@Builder(toBuilder = true)
 public class RoadEventFeature {
     @JsonProperty("id")
     private String id;

@@ -14,6 +14,9 @@ message-generation:
     publisher: ${CWZ_PUBLISHER:Wyoming DOT}
     contact-name: ${CWZ_CONTACT_NAME:Wyoming DOT}
     contact-email: ${CWZ_CONTACT_EMAIL:wyoroad@wyo.gov}
+    alternating-event-generation-enabled: ${CWZ_ALTERNATING_EVENT_GENERATION_ENABLED:true}
+    disabled-road-event-ids: ${CWZ_DISABLED_ROAD_EVENT_IDS:}
+    disabled-alternating-road-event-ids: ${CWZ_DISABLED_ALTERNATING_ROAD_EVENT_IDS:}
     data-source:
       id: ${WYDOT_DATA_SOURCE_ID:df223d50-fda0-4f09-b57f-823ccdbc6439}
       organization-name: ${WYDOT_DATA_SOURCE_ORG_NAME:Wyoming DOT}
@@ -71,3 +74,8 @@ logging:
     org.springframework.security.oauth2.server.resource: DEBUG
     com.fasterxml.jackson: DEBUG
 server.servlet.context-path: ${BASE_API_PATH:/message-generator}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,scheduledtasks

@@ -5,10 +5,9 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Configuration class for SDX API services.
  * 
- * This configuration uses Spring's @ConditionalOnProperty to automatically
- * create either the active SdxApi implementation (when sdx.enabled=true)
- * or the no-op SdxApiNoOpImpl implementation (when sdx.enabled=false or
- * missing).
+ * Conditional components create either the active SdxApi implementation
+ * (when sdx.enabled=true) or the logging mock implementation (when
+ * sdx.enabled=false or missing).
  * 
  * Usage in application.yaml:
  * 
@@ -24,6 +23,5 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 public class SdxApiConfiguration {
-    // Bean creation is handled automatically by @ConditionalOnProperty annotations
-    // in SdxApi and SdxApiNoOpImpl classes
+    // Bean creation is handled by @ConditionalOnProperty annotations on the implementations.
 }

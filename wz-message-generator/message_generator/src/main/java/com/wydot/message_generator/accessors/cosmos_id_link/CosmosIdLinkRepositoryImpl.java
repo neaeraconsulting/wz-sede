@@ -7,6 +7,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Component;
 
 import com.wydot.message_generator.accessors.CustomCriteria;
@@ -24,6 +25,8 @@ public class CosmosIdLinkRepositoryImpl
     private final String COLLECTION_NAME = "sdx_cosmos_id_links";
     private final String COSMOS_ID_FIELD = "cosmosId";
     private final String ROAD_EVENT_ID_FIELD = "roadEventId";
+    private final String OPPOSITE_DIRECTION_FIELD = "oppositeDirection";
+    private final String FEATURE_IDS_FIELD = "featureIds";
 
     public CosmosIdLinkRepositoryImpl(MongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
@@ -57,8 +60,26 @@ public class CosmosIdLinkRepositoryImpl
     }
 
     @Override
+    public List<CosmosIdLink> findAllByRoadEventId(Long roadEventId) {
+        Query query = new Query(Criteria.where(ROAD_EVENT_ID_FIELD).is(roadEventId));
+        return mongoTemplate.find(query, CosmosIdLink.class, COLLECTION_NAME);
+    }
+
+    @Override
     public void insert(CosmosIdLink item) {
         mongoTemplate.insert(item, COLLECTION_NAME);
+    }
+
+    @Override
+    public void update(CosmosIdLink item) {
+        Query query = new Query(Criteria.where(COSMOS_ID_FIELD).is(item.getCosmosId()));
+        Update update = new Update()
+                .set(ROAD_EVENT_ID_FIELD, item.getRoadEventId())
+                .set(OPPOSITE_DIRECTION_FIELD, item.isOppositeDirection())
+                .set(FEATURE_IDS_FIELD, item.getFeatureIds());
+        if (mongoTemplate.updateFirst(query, update, COLLECTION_NAME).getMatchedCount() == 0) {
+            throw new IllegalStateException("No Cosmos ID link found for Cosmos ID " + item.getCosmosId());
+        }
     }
 
     public void delete(String cosmosId) {

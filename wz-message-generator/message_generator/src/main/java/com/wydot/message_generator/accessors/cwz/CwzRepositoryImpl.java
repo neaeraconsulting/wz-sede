@@ -2,7 +2,10 @@ package com.wydot.message_generator.accessors.cwz;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 
 import com.wydot.message_generator.models.wz.cwz.CwzFeedWrapper;
@@ -35,5 +38,13 @@ public class CwzRepositoryImpl
             log.error("Failed to insert CWZ document: {}", e.getMessage(), e);
             throw e; // Re-throw to maintain error propagation
         }
+    }
+
+    @Override
+    public CwzFeedWrapper findLatestByRoadEventId(Long roadEventId) {
+        Query query = new Query(Criteria.where("roadEvent.id").is(roadEventId))
+                .with(Sort.by(Sort.Direction.DESC, "timestamp"))
+                .limit(1);
+        return mongoTemplate.findOne(query, CwzFeedWrapper.class, COLLECTION_NAME);
     }
 }

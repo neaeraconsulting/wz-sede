@@ -53,7 +53,9 @@ public class UpdateProcessorUtils {
                 .definition(List.of(getWorkerDefinition(workerPresence.getDefinition())))
                 .method(getWorkerPresenceMethod(workerPresence.getMethod()))
                 .workerPresenceLastConfirmedDate(
-                        formatProtoTimestamp(workerPresence.getWorkerPresenceLastConfirmedDate()))
+                        workerPresence.getWorkerPresenceLastConfirmedDate() != null
+                                ? formatProtoTimestamp(workerPresence.getWorkerPresenceLastConfirmedDate())
+                                : null)
                 .confidence(getConfidence(workerPresence.getConfidence()))
                 .build();
     }
@@ -351,7 +353,7 @@ public class UpdateProcessorUtils {
             return null;
 
         return lanes.stream().map((lane) -> Lane.builder()
-                .order(lane.getLaneOrder() + 1) // convert from 0-indexed to 1-indexed
+                .order(lane.getLaneOrder() == 0 ? 1 : lane.getLaneOrder()) // default to 1 if lane order is not set
                 .restrictions(lane.getRestrictionsList().stream().map((v) -> getRestriction(v)).toList())
                 .status(UpdateProcessorUtils.getLaneStatus(lane.getStatus()))
                 .type(getLaneType(lane.getType()))
@@ -432,6 +434,9 @@ public class UpdateProcessorUtils {
     }
 
     public static String formatDateTime(Instant instant) {
+        if (instant == null) {
+            return null;
+        }
         // format like 2020-06-18T15:00:00Z
         return DateTimeFormatter.ISO_INSTANT.format(instant);
     }

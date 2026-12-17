@@ -1,5 +1,8 @@
 package com.wydot.message_generator.message_generators.cwz;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import lombok.Data;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -16,6 +19,9 @@ public class CwzProperties {
     private String contactEmail;
     private String publisher;
     private DataSourceProperties dataSource;
+    private boolean alternatingEventGenerationEnabled = true;
+    private List<Long> disabledRoadEventIds = new ArrayList<>();
+    private List<Long> disabledAlternatingRoadEventIds = new ArrayList<>();
 
     @Data
     public static class DataSourceProperties {

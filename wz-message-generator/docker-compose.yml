@@ -32,8 +32,7 @@ services:
       - deployment
       - all
     build:
-      context: ..
-      dockerfile: wz-message-generator/message_generator/Dockerfile
+      context: ./message_generator
     image: message_generator:latest
     restart: always
     ports:
@@ -54,9 +53,16 @@ services:
       SDX_ENDPOINT: ${SDX_ENDPOINT}
       SDX_ACCESS_TOKEN: ${SDX_ACCESS_TOKEN}
 
+      MESSAGE_CLEANUP_ENABLED: ${MESSAGE_CLEANUP_ENABLED}
+      MESSAGE_CLEANUP_EVAL_INTERVAL: ${MESSAGE_CLEANUP_EVAL_INTERVAL}
+
       WZDX_PUBLISHER: ${WZDX_PUBLISHER}
       WZDX_CONTACT_NAME: ${WZDX_CONTACT_NAME}
       WZDX_CONTACT_EMAIL: ${WZDX_CONTACT_EMAIL}
+
+      CWZ_ALTERNATING_EVENT_GENERATION_ENABLED: ${CWZ_ALTERNATING_EVENT_GENERATION_ENABLED:-true}
+      CWZ_DISABLED_ROAD_EVENT_IDS: ${CWZ_DISABLED_ROAD_EVENT_IDS:-}
+      CWZ_DISABLED_ALTERNATING_ROAD_EVENT_IDS: ${CWZ_DISABLED_ALTERNATING_ROAD_EVENT_IDS:-}
 
       DATAHUB_API_ENDPOINT: ${DATAHUB_API_ENDPOINT}
     logging:

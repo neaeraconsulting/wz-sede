@@ -10,7 +10,11 @@ public interface CosmosIdLinkRepository {
 
     CosmosIdLink findOne(String cosmosId, Long roadEventId);
 
+    List<CosmosIdLink> findAllByRoadEventId(Long roadEventId);
+
     void insert(CosmosIdLink item);
+
+    void update(CosmosIdLink item);
 
     void delete(String cosmosId);
 }

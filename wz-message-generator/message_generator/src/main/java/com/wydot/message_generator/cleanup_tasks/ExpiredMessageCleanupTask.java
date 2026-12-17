@@ -1,10 +1,12 @@
 package com.wydot.message_generator.cleanup_tasks;
 
-import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 import com.wydot.message_generator.accessors.cosmos_id_link.CosmosIdLinkRepository;
 import com.wydot.message_generator.datahub.DataHubApi;
@@ -17,12 +19,12 @@ import reactor.core.publisher.Mono;
 
 @Slf4j
 @RequiredArgsConstructor
+@Component
 public class ExpiredMessageCleanupTask {
     private final MessageCleanupTaskProperties properties;
     private final CosmosIdLinkRepository cosmosIdLinkRepository;
     private final DataHubApi dataHubApi;
     private final SdxApiService sdxApi;
-    private Instant lastQueryTime;
 
     @Scheduled(fixedDelayString = "${message-cleanup.eval-interval:5m}") // Default to 5 minutes
     public void removeExpiredMessages() {
@@ -31,10 +33,21 @@ public class ExpiredMessageCleanupTask {
             return;
         }
 
-        listExpiredRoadEvents()
+        List<CosmosIdLink> currentLinks = getCurrentRoadEventLinks();
+        List<Long> roadEventIds = currentLinks.stream()
+                .map(CosmosIdLink::getRoadEventId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+
+        if (roadEventIds.isEmpty()) {
+            log.debug("No deployed road events found, skipping expired message cleanup.");
+            return;
+        }
+
+        dataHubApi.getExpiredRoadEvents(roadEventIds)
                 .flatMap(expiredEventIds -> {
-                    List<CosmosIdLink> currentLinks = getCurrentRoadEventLinks();
-                    List<Long> expiredIds = Arrays.asList(expiredEventIds);
+                    Set<Long> expiredIds = Set.copyOf(Arrays.asList(expiredEventIds));
 
                     List<CosmosIdLink> expiredLinks = currentLinks.stream()
                             .filter(link -> expiredIds.contains(link.getRoadEventId()))
@@ -58,13 +71,6 @@ public class ExpiredMessageCleanupTask {
                 })
                 .doOnError(error -> log.error("Failed to delete expired road event with ID: {}. Error: {}",
                         link.getRoadEventId(), error.getMessage()));
-    }
-
-    private Mono<Long[]> listExpiredRoadEvents() {
-        Instant queryTime = Instant.now();
-        return dataHubApi.getExpiredRoadEventsSince(lastQueryTime)
-                .doOnError(error -> log.error("Error while fetching expired road events: {}", error.getMessage()))
-                .doOnSuccess(signalType -> lastQueryTime = queryTime);
     }
 
     private List<CosmosIdLink> getCurrentRoadEventLinks() {

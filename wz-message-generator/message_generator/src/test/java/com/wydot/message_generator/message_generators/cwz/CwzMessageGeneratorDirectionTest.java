@@ -15,6 +15,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.type.LatLng;
 import com.wydot.message_generator.accessors.cwz.CwzRepository;
+import com.wydot.message_generator.accessors.cosmos_id_link.CosmosIdLinkRepository;
+import com.wydot.message_generator.datahub.DataHubApi;
 import com.wydot.message_generator.models.wz.cwz.RoadwayDirection;
 import com.wydot.message_generator.sdx.SdxApiService;
 
@@ -29,6 +31,8 @@ class CwzMessageGeneratorDirectionTest {
     void setUp() {
         generator = new CwzMessageGenerator(
                 mock(SdxApiService.class),
+                mock(DataHubApi.class),
+                mock(CosmosIdLinkRepository.class),
                 mock(CwzProperties.class, RETURNS_DEEP_STUBS),
                 mock(CwzRepository.class),
                 new ObjectMapper());
@@ -53,6 +57,13 @@ class CwzMessageGeneratorDirectionTest {
     private RoadwayDirection direction(double bearingDeg, List<String> roadNames) {
         return generator.getRoadwayDirectionFromGeometry(
                 List.of(point(START_LAT, START_LNG), destination(bearingDeg, 2000)), roadNames);
+    }
+
+    private RoadwayDirection direction(double bearingDeg, List<String> roadNames,
+            double beginningMilepost, double endingMilepost) {
+        return generator.getRoadwayDirectionFromGeometry(
+                List.of(point(START_LAT, START_LNG), destination(bearingDeg, 2000)),
+                roadNames, beginningMilepost, endingMilepost);
     }
 
     @Test
@@ -83,27 +94,32 @@ class CwzMessageGeneratorDirectionTest {
 
     @ParameterizedTest
     @CsvSource({
-            // ML80I / ML90I style: 0 -> east/west
-            "ML80I, 10, EASTBOUND", "ML80I, 80, EASTBOUND", "ML80I, 170, EASTBOUND",
-            "ML80I, 190, WESTBOUND", "ML80I, 270, WESTBOUND", "ML80I, 350, WESTBOUND",
-            // ML25I style: 5 -> north/south
-            "ML25I, 280, NORTHBOUND", "ML25I, 350, NORTHBOUND", "ML25I, 80, NORTHBOUND",
-            "ML25I, 100, SOUTHBOUND", "ML25I, 180, SOUTHBOUND", "ML25I, 260, SOUTHBOUND",
-            "ml25i, 180, SOUTHBOUND", "ML15I, 0, NORTHBOUND"
+            "ML80I, 10, 10, 20, EASTBOUND", "ML80I, 350, 10, 20, EASTBOUND",
+            "ML80I, 10, 20, 10, WESTBOUND", "ML80I, 350, 20, 10, WESTBOUND",
+            "ML25I, 280, 10, 20, NORTHBOUND", "ML25I, 100, 10, 20, NORTHBOUND",
+            "ML25I, 280, 20, 10, SOUTHBOUND", "ML25I, 100, 20, 10, SOUTHBOUND",
+            "rmml25i, 180, 10, 20, NORTHBOUND"
     })
-    void interstateForcesAxis(String roadName, double bearing, RoadwayDirection expected) {
-        assertEquals(expected, direction(bearing, List.of(roadName)));
+    void interstateAndMilepostOrderDetermineDirection(
+            String roadName, double bearing, double beginningMilepost, double endingMilepost,
+            RoadwayDirection expected) {
+        assertEquals(expected, direction(bearing, List.of(roadName), beginningMilepost, endingMilepost));
     }
 
     @Test
-    void interstateNameFoundAmongMultipleRoadNames() {
-        // Mostly-northbound heading, but I-80 is east/west, so it resolves to eastbound
-        assertEquals(RoadwayDirection.EASTBOUND, direction(10, List.of("Lincolnway", "ML80I")));
+    void interstateNameFoundAmongMultipleRoadNamesUsesMilepostOrder() {
+        assertEquals(RoadwayDirection.EASTBOUND,
+                direction(10, List.of("Lincolnway", "ML80I"), 10.0, 20.0));
     }
 
     @Test
-    void interstateWithOtherLastDigitFallsBackToHeading() {
+    void interstateWithoutMilepostsFallsBackToGeometry() {
         assertEquals(RoadwayDirection.NORTHBOUND, direction(10, List.of("ML22I")));
+    }
+
+    @Test
+    void interstateWithEqualMilepostsFallsBackToGeometry() {
+        assertEquals(RoadwayDirection.NORTHBOUND, direction(10, List.of("ML80I"), 20.0, 20.0));
     }
 
     @Test
@@ -145,21 +161,4 @@ class CwzMessageGeneratorDirectionTest {
         }
     }
 
-    @Test
-    void randomBearingsOnInterstatesStayOnAxis() {
-        Random random = new Random(7);
-        for (int i = 0; i < 500; i++) {
-            double bearing = random.nextDouble() * 360;
-            double distance = 100 + random.nextDouble() * 50_000;
-            List<LatLng> points = List.of(point(START_LAT, START_LNG), destination(bearing, distance));
-
-            RoadwayDirection ew = generator.getRoadwayDirectionFromGeometry(points, List.of("ML80I"));
-            RoadwayDirection ns = generator.getRoadwayDirectionFromGeometry(points, List.of("ML25I"));
-
-            assertEquals(bearing < 180 ? RoadwayDirection.EASTBOUND : RoadwayDirection.WESTBOUND, ew,
-                    "ML80I bearing=" + bearing);
-            assertEquals(bearing >= 90 && bearing < 270 ? RoadwayDirection.SOUTHBOUND : RoadwayDirection.NORTHBOUND,
-                    ns, "ML25I bearing=" + bearing);
-        }
-    }
 }

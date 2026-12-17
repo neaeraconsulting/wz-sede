@@ -1,5 +1,7 @@
 package com.wydot.message_generator.controllers.kafka;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -21,11 +23,10 @@ public class DataHubSyncController {
 
     public void handleRoadEventUpdate(CreateRoadEvent update) {
         log.info("Received road event update: {}", update.getRoadEvent().getId());
-        
-        CosmosIdLink link = cosmosIdLinkRepository.findOne(null, update.getRoadEvent().getId());
+        List<CosmosIdLink> links = cosmosIdLinkRepository.findAllByRoadEventId(update.getRoadEvent().getId());
 
-        if (link != null) {
-            handleRoadEventUpdated(update, link);
+        if (!links.isEmpty()) {
+            handleRoadEventUpdated(update, links);
         } else {
             handleRoadEventCreated(update);
         }
@@ -33,8 +34,7 @@ public class DataHubSyncController {
 
     private void handleRoadEventCreated(CreateRoadEvent created) {
         cwzMessageGenerator.handleRoadEventCreated(created.getRoadEvent(), created.getRoadSubEventsList())
-                .doOnSuccess((CosmosIdLink link) -> {
-                    cosmosIdLinkRepository.insert(link);
+                .doOnSuccess(links -> {
                     log.info("Successfully created road event with ID: {}", created.getRoadEvent().getId());
                 })
                 .doOnError(error -> {
@@ -44,15 +44,20 @@ public class DataHubSyncController {
                 .subscribe();
     }
 
-    private void handleRoadEventUpdated(CreateRoadEvent updated, CosmosIdLink link) {
-            cwzMessageGenerator.handleRoadEventUpdated(link, updated.getRoadEvent(), updated.getRoadSubEventsList())
-                    .doOnSuccess(unused -> {
+    private void handleRoadEventUpdated(CreateRoadEvent updated, List<CosmosIdLink> links) {
+        cwzMessageGenerator.handleRoadEventSyncUpdated(links, updated.getRoadEvent(), updated.getRoadSubEventsList())
+                .doOnNext(wasUpdated -> {
+                    if (wasUpdated) {
                         log.info("Successfully updated road event with ID: {}", updated.getRoadEvent().getId());
-                    })
-                    .doOnError(error -> {
-                        log.error("Failed to update road event with ID: {}. Error: {}",
-                                updated.getRoadEvent().getId(), error.getMessage());
-                    })
-                    .subscribe();
+                    } else {
+                        log.info("Removed road event with ID {} because no feed was generated",
+                                updated.getRoadEvent().getId());
+                    }
+                })
+                .doOnError(error -> {
+                    log.error("Failed to update road event with ID: {}. Error: {}",
+                            updated.getRoadEvent().getId(), error.getMessage());
+                })
+                .subscribe();
     }
 }

@@ -15,7 +15,7 @@ import lombok.Data;
  *      "https://github.com/usdot-jpo-ode/wzdx/blob/main/spec-content/objects/RoadEventCoreDetails.md">RoadEventCoreDetails</a>
  */
 @Data
-@Builder
+@Builder(toBuilder = true)
 public class RoadEventCoreDetails {
     @JsonProperty("event_type")
     private EventType eventType;
@@ -32,6 +32,7 @@ public class RoadEventCoreDetails {
     @JsonProperty("name")
     private String name;
     @JsonProperty("description")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private String description;
     @JsonProperty("creation_date")
     private String creationDate;

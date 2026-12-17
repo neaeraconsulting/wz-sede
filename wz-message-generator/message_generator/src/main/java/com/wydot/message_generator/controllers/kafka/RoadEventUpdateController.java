@@ -1,5 +1,7 @@
 package com.wydot.message_generator.controllers.kafka;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,6 +18,8 @@ import com.wydot.message_generator.models.sdx.CosmosIdLink;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
+import wyo.dot.protobuf.RoadEvent;
+import wyo.dot.protobuf.RoadSubEvent;
 import wyo.dot.protobuf.DataHubRoadEventUpdate;
 import wyo.dot.protobuf.conadmin.ConAdminRoadEventUpdate;
 import wyo.dot.protobuf.conadmin.RoadEventCreated;
@@ -60,26 +64,27 @@ public class RoadEventUpdateController {
 
     private void handleRoadEventCreated(ConAdminRoadEventUpdate update) {
         RoadEventCreated created = update.getCreated();
-        cwzMessageGenerator.handleRoadEventCreated(created.getRoadEvent(), created.getRoadSubEventsList())
-                .doOnSuccess((CosmosIdLink link) -> {
-                    cosmosIdLinkRepository.insert(link);
-                    log.info("Successfully created road event with ID: {}", created.getRoadEvent().getId());
+        createRoadEvent(created.getRoadEvent(), created.getRoadSubEventsList());
+    }
+
+    private void createRoadEvent(RoadEvent roadEvent, List<RoadSubEvent> roadSubEvents) {
+        cwzMessageGenerator.handleRoadEventCreated(roadEvent, roadSubEvents)
+                .doOnSuccess(links -> {
+                    log.info("Successfully created road event with ID: {}", roadEvent.getId());
                 })
                 .doOnError(error -> {
                     log.error("Failed to create road event with ID: {}. Error: {}",
-                            created.getRoadEvent().getId(), error.getMessage());
+                            roadEvent.getId(), error.getMessage());
                 })
                 .subscribe();
 
-        // cwzMessageGenerator.handleRoadEventCreated(created.getRoadEvent(),
-        // created.getRoadSubEventsList());
     }
 
     private void handleRoadEventUpdated(ConAdminRoadEventUpdate update) {
         RoadEventUpdated updated = update.getUpdated();
-        CosmosIdLink link = cosmosIdLinkRepository.findOne(null, updated.getRoadEvent().getId());
-        if (link != null) {
-            cwzMessageGenerator.handleRoadEventUpdated(link, updated.getRoadEvent(), updated.getRoadSubEventsList())
+        List<CosmosIdLink> links = cosmosIdLinkRepository.findAllByRoadEventId(updated.getRoadEvent().getId());
+        if (!links.isEmpty()) {
+            cwzMessageGenerator.handleRoadEventUpdated(links, updated.getRoadEvent(), updated.getRoadSubEventsList())
                     .doOnSuccess(unused -> {
                         log.info("Successfully updated road event with ID: {}", updated.getRoadEvent().getId());
                     })
@@ -88,33 +93,19 @@ public class RoadEventUpdateController {
                                 updated.getRoadEvent().getId(), error.getMessage());
                     })
                     .subscribe();
-            // cwzMessageGenerator.handleRoadEventUpdated(link, updated.getRoadEvent(),
-            // updated.getRoadSubEventsList());
         } else {
             // Message must not exist - create it
             log.info("Road event with ID {} not found, creating new one", updated.getRoadEvent().getId());
-            cwzMessageGenerator.handleRoadEventCreated(updated.getRoadEvent(), updated.getRoadSubEventsList())
-                    .doOnSuccess((CosmosIdLink newLink) -> {
-                        cosmosIdLinkRepository.insert(newLink);
-                        log.info("Successfully created road event with ID: {}", updated.getRoadEvent().getId());
-                    })
-                    .doOnError(error -> {
-                        log.error("Failed to create road event with ID: {}. Error: {}",
-                                updated.getRoadEvent().getId(), error.getMessage());
-                    })
-                    .subscribe();
-            // cwzMessageGenerator.handleRoadEventCreated(updated.getRoadEvent(),
-            // updated.getRoadSubEventsList());
+            createRoadEvent(updated.getRoadEvent(), updated.getRoadSubEventsList());
         }
     }
 
     private void handleRoadEventRemoved(ConAdminRoadEventUpdate update) {
         RoadEventRemoved removed = update.getRemoved();
-        CosmosIdLink link = cosmosIdLinkRepository.findOne(null, removed.getRoadEventId());
-        if (link != null) {
-            cwzMessageGenerator.handleRoadEventDeleted(link)
+        List<CosmosIdLink> links = cosmosIdLinkRepository.findAllByRoadEventId(removed.getRoadEventId());
+        if (!links.isEmpty()) {
+            cwzMessageGenerator.handleRoadEventsDeleted(links)
                     .doOnSuccess(unused -> {
-                        cosmosIdLinkRepository.delete(link.getCosmosId());
                         log.info("Successfully deleted road event with ID: {}", removed.getRoadEventId());
                     })
                     .doOnError(error -> {
@@ -125,7 +116,5 @@ public class RoadEventUpdateController {
         } else {
             log.warn("Attempted to delete road event with ID {} but no link found", removed.getRoadEventId());
         }
-
-        // cwzMessageGenerator.handleRoadEventDeleted(link);
     }
 }

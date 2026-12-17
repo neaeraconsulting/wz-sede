@@ -6,7 +6,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 // feet	Imperial system 'feet'
 // inches	Imperial system 'inches'
 // centimeters	Metric system 'centimeters'
-// pounds	Imperial system 'pounds'
+// miles Imperial system 'miles'
+// pounds Imperial system 'pounds'
 // tons	Imperial system 'tons'
 // kilograms	Metric system 'kilograms'
 
@@ -28,5 +29,7 @@ public enum UnitOfMeasurement {
     @JsonProperty("tons")
     TONS,
     @JsonProperty("kilograms")
-    KILOGRAMS;
+    KILOGRAMS,
+    @JsonProperty("miles")
+    MILES;
 }

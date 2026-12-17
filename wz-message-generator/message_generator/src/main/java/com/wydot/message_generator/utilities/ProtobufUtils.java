@@ -9,21 +9,21 @@ import com.google.protobuf.Timestamp;
 
 public class ProtobufUtils {
     public static Long millisFromTimestamp(Timestamp timestamp) {
-        if (timestamp == null) {
+        if (timestamp == null || (timestamp.getSeconds() == 0 && timestamp.getNanos() == 0)) {
             return null;
         }
         return timestamp.getSeconds() * 1000 + timestamp.getNanos() / 1_000_000;
     }
 
     public static Instant instantFromTimestamp(Timestamp timestamp) {
-        if (timestamp == null) {
+        if (timestamp == null || (timestamp.getSeconds() == 0 && timestamp.getNanos() == 0)) {
             return null;
         }
         return Instant.ofEpochMilli(millisFromTimestamp(timestamp));
     }
 
     public static Timestamp timestampFromMillis(Long millis) {
-        if (millis == null) {
+        if (millis == null || millis == 0) {
             return null;
         }
         long seconds = millis / 1000;
