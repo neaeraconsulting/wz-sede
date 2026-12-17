@@ -1,6 +1,6 @@
 # Wyoming's Work Zone Statewide Enterprise Data Environment (WZ-SEDE)
 
-This repository contains the projects and tools that make up Wyoming's Work Zone Statewide Enterprise Data Environment (WZ-SEDE), part of a 2024 USDOT Smart Grant. This includes projects for collecting, managing, and publishing smart work zone data: a field reporting mobile app, a data hub that aggregates and normalizes work zone information, construction administrator management and review software, shared Protobuf schemas, and a message generator that publishes standardized WZDx and CWZ messages.
+This repository contains the projects and tools that make up Wyoming's Work Zone Statewide Enterprise Data Environment (WZ-SEDE), part of a 2024 USDOT Smart Grant. This includes projects for collecting, managing, and publishing smart work zone data: a field reporting mobile app, a data hub that aggregates and normalizes work zone information, construction administrator management and review software, shared Protobuf schemas, and a message generator that publishes CWZ messages.
 
 ![Dataflow Diagram](./docs/dataflows_all.png)
 
@@ -29,7 +29,7 @@ Runtime infrastructure, normally started through the docker compose files:
 - **Mailpit** for capturing ConAdmin notification emails during local development
 - **External access (not included):** an SDX API account for publishing WZDx/CWZ messages, and TMC data sources, which are WYDOT systems you must provide or mock. ConAdmin can optionally use ArcGIS-compatible GIS route services, which are also not included
 
-Configuration: copy each project's `sample.env` to `.env` and fill in values (ConAdmin includes `generate_env.sh` to prompt for them). The `wz-datahub-schemas` project is a sibling folder; the Dockerfiles build it automatically, and for local Maven builds run `mvn install` in it first.
+Configuration: copy each project's `sample.env` to `.env` and fill in values (ConAdmin includes `generate_env.sh` to prompt for them). The `wz-datahub-schemas` project is a sibling folder; install it with `mvn install` for local Maven builds. The DataHub and message generator Dockerfiles currently expect a copy inside each application build context; see their READMEs.
 
 ## Projects
 
@@ -37,9 +37,9 @@ Configuration: copy each project's `sample.env` to `.env` and fill in values (Co
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | [conadmin](./conadmin)                         | Construction administration web app for managing projects, road events, and field devices, reviewing DataHub update requests, and publishing project feeds                         | Java Spring Boot, React / TypeScript, PostgreSQL/PostGIS, Kafka, OIDC |
 | [wz-activity-monitor](./wz-activity-monitor)   | Mobile/web app for field personnel to report work zone activities and record work zones                                                                                            | Flutter / Dart                                                        |
-| [wz-datahub](./wz-datahub)                     | Aggregates data from TMC data centers, field devices, construction vehicles, and the activity monitor; produces CWZ and WZDx messages and the data needed for TIM and RSM messages | Java Spring Boot, Keycloak, PostgreSQL, MongoDB, Kafka                |
+| [wz-datahub](./wz-datahub)                     | Aggregates data from TMC data centers, field devices, construction vehicles, and the activity monitor; processes observations and proposes event updates | Java Spring Boot, Keycloak, PostgreSQL, MongoDB, Kafka                |
 | [wz-datahub-schemas](./wz-datahub-schemas)     | Protobuf definitions shared between the DataHub, ConAdmin, and clients                                                                                                             | Protobuf, Maven                                                       |
-| [wz-message-generator](./wz-message-generator) | Translates road events into WZDx and CWZ messages and deposits them to the SDX                                                                                                     | Java Spring Boot, Kafka, MongoDB                                      |
+| [wz-message-generator](./wz-message-generator) | Translates road events into CWZ messages and deposits them to the SDX                                                                                                     | Java Spring Boot, Kafka, MongoDB                                      |
 
 ## Architecture
 
@@ -51,7 +51,7 @@ flowchart LR
     Devices["Field devices<br/>(arrow boards, etc.)"] --> DataHub
     Vehicles["Construction vehicles"] --> DataHub
     TMC["TMC data centers"] --> DataHub
-    App -->|"reports and recordings"| API["DataHub API (FastAPI)"]
+    App -->|"reports and recordings"| API["DataHub API (Spring Boot)"]
     API --> PG[(PostgreSQL)]
     API --> DataHub["DataHub (Spring Boot)"]
     Staff["TMC staff"] --> ConAdmin["ConAdmin"]
@@ -61,8 +61,7 @@ flowchart LR
     ConAdmin -.->|"optional route lookups"| GIS["GIS route services"]
     DataHub <--> Mongo[(MongoDB)]
     DataHub -->|"road events and data source metadata"| MsgGen["Message Generator"]
-    MsgGen -->|"WZDx and CWZ"| SDX["SDX API"]
-    DataHub -.->|"TIM / RSM inputs"| RSU["RSU / TIM / RSM generation"]
+    MsgGen -->|"CWZ"| SDX["SDX API"]
 ```
 
 ### Message generation flow
@@ -81,7 +80,7 @@ flowchart
 
     ConAdmin -->|"publish road event updates"| Kafka
     Kafka -->|"consumes road events"| MessageGenerator
-    MessageGenerator -->|"deposit and manage WZDx and CWZ"| SDX
+    MessageGenerator -->|"deposit and manage CWZ"| SDX
     MessageGenerator <-->|"store cosmos_ids"| MongoDB
     DataHub -->|"retrieve road events and data source metadata"| MessageGenerator
     DataHub <-->|"store road events and data source metadata"| MongoDB
@@ -92,11 +91,9 @@ flowchart
 ```mermaid
 flowchart LR
     App["Activity Monitor"] --> Nginx["wzam_nginx"]
-    Nginx --> API["wzam_api"]
-    API --> KC["wzam_keycloak"]
-    API --> PG[(wzam_postgres)]
-    KC --> PG
-    DH["datahub"] --> Mongo[(MongoDB)]
+    Nginx --> DH["datahub"]
+    DH --> KC["wzam_keycloak"]
+    DH --> Mongo[(MongoDB)]
     DH --> Kafka[(Kafka)]
 ```
 
@@ -196,7 +193,7 @@ Setup, Flutter version management, protobuf generation, and build runner steps: 
 
 ## wz-datahub
 
-Uses live data from TMC data centers, deployed field devices, active construction vehicles, and Activity Monitor submissions to keep work zone data real-time and accurate, then generates standardized outputs: CWZ and WZDx messages, plus the information required to generate TIM and RSM messages.
+Uses management-system data, field devices, vehicles, and Activity Monitor submissions to propose work zone updates for review. The DataHub output endpoints for WZDx, CWZ, TIM, and RSM are currently placeholders; the message generator handles CWZ publishing.
 
 Sub-projects:
 
@@ -209,7 +206,7 @@ Services in its docker compose file:
 
 - datahub: DataHub application, which handles receiving external data, processing requested updates, and generating output messages
 - wzam_keycloak: Keycloak image which handles api and reporting app authentication
-- wzam_postgres: PostgreSQL server which stores project, road segment, activity area, reports, and recordings
+- wzam_nginx: optional reverse proxy for the API and related services
 - mongo_full: MongoDB server for storing work zone data
 - kafka_full: Kafka broker for message streaming
 - kafka_connect: Kafka Connect for integrating Kafka with other systems
@@ -239,7 +236,7 @@ Build and library usage: see [wz-datahub-schemas/README.md](./wz-datahub-schemas
 
 ## wz-message-generator
 
-WZDx and CWZ message generators and translators for smart work zone applications (see the architecture diagrams above). It consumes road events from Kafka, retrieves road events and data source metadata from the DataHub, and deposits and manages WZDx/CWZ messages in the SDX. Supporting directories include `jpo-utils/` (Kafka, MongoDB, and Kafka Connect docker setups), `resources/` (Kafka and Keycloak config), `sample_messages/`, and an API collection under `SWZ Message Generator/`.
+Generates CWZ messages for smart work zone applications (see the architecture diagrams above). It consumes road events from Kafka, retrieves road events and data source metadata from the DataHub, and deposits and manages CWZ messages in the SDX. Supporting directories include `jpo-utils/` (Kafka, MongoDB, and Kafka Connect docker setups), `resources/` (Kafka and Keycloak config), `sample_messages/`, and an API collection under `SWZ Message Generator/`.
 
 Run instructions: see [wz-message-generator/README.md](./wz-message-generator/README.md) and [wz-message-generator/message_generator/README.md](./wz-message-generator/message_generator/README.md).
 

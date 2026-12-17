@@ -1,10 +1,14 @@
-# Work Zone Activity Monitor API
+﻿# Message generator application
 
-This project was generated using [spring initalizr](https://start.spring.io/#!type=maven-project&language=java&platformVersion=3.4.2&packaging=jar&jvmVersion=21&groupId=com.wzam&artifactId=work-zone-data-hub&name=work-zone-data-hub&description=Work%20Zone%20Activity%20Monitor&packageName=com.wydot.message_generator&dependencies=lombok,docker-compose,webflux,security,oauth2-client,oauth2-resource-server,postgresql,data-mongodb,kafka,prometheus,restdocs)
+This Java Spring Boot service generates and manages CWZ messages from road event updates. See the [message generator overview](../README.md) for the architecture, configuration, deployment prerequisites and current publishing scope.
 
-# Running Locally
+## Local development
 
+Install JDK 21 and Maven. From the repository root, install the shared schema library with `mvn -f wz-datahub-schemas/pom.xml install`. Configure the environment variables in [application.yaml](./src/main/resources/application.yaml), including reachable Kafka, MongoDB, Keycloak, DataHub and, when enabled, SDX. From this directory run:
+
+```powershell
+$env:SPRING_PROFILES_ACTIVE = "dev"
+.\mvnw.cmd spring-boot:run
 ```
-$env:SPRING_PROFILES_ACTIVE="dev"
-mvn spring-boot:run
-```
+
+On Unix-like systems use `./mvnw spring-boot:run`. The application listens on port 8082 with `/message-generator` as the default context path. The `dev` profile does not provide external services or credentials. Management endpoints include `actuator/health` and `actuator/scheduledtasks` under the context path, subject to the application's security configuration.
